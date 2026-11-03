@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-11-A</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -2562,7 +2562,8 @@ function confirmRegisto(){
   if(tipoRegisto==='normal'){
     const horarioAviso=checkHorario(activeCoachId,!isIn?'entry':'exit');
     if(horarioAviso){
-      if(!confirm(horarioAviso+'\n\nPretendes registar na mesma?'))return;
+      // Aviso informativo (sem janela de confirmação: em apps de tablet o confirm() pode ser bloqueado e a picagem nunca era registada)
+      showToast('⚠️','Fora do horário',horarioAviso.replace('⚠️ ','')+' — registado na mesma.','warn',6000);
       // ── TOAST: Saída fora de horário ──
       if(!isIn&&cfgNotif.atraso){
         addNotif('⏰','Entrada Fora de Horário',`${coach.name} registou entrada fora do horário.`,'warn');
@@ -2575,7 +2576,7 @@ function confirmRegisto(){
 
   if(!isIn&&tipoRegisto==='substituicao'){
     const subCoachId=document.getElementById('sub-coach-select').value;
-    if(!subCoachId){alert('Seleciona o coach que estás a substituir.');return;}
+    if(!subCoachId){showToast('⚠️','Substituição','Seleciona o coach que estás a substituir.','warn',5000);return;}
   }
 
   const subCoachId=tipoRegisto==='substituicao'?document.getElementById('sub-coach-select').value:null;
