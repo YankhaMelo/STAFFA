@@ -2172,7 +2172,11 @@ async function loadAllData() {
   } catch(e){console.error('Erro ao carregar dados:',e);showNetStatus('offline','⚠️ Erro ao carregar dados');}
 }
 
-async function syncData(){if(!GYM_ID)return;try{await loadAllData();renderGrid();if(document.getElementById('pane-hoje').classList.contains('active'))renderAdmin();}catch(e){}}
+async function syncData(){if(!GYM_ID)return;try{await loadAllData();
+  // Picagens ainda por guardar no servidor: manter localmente (não desaparecem) e tentar de novo
+  Object.values(pendingRecords).forEach(pr=>{const i=records.findIndex(r=>r.id===pr.id);if(i>=0)records[i]=pr;else records.push(pr);});
+  for(const pr of Object.values(pendingRecords)){await saveRecord(pr);}
+  renderGrid();if(document.getElementById('pane-hoje').classList.contains('active'))renderAdmin();}catch(e){}}
 
 function showNetStatus(type,msg){const el=document.getElementById('net-status');el.className='net-status '+type;el.innerHTML=msg;}
 function hideNetStatus(){document.getElementById('net-status').className='net-status';}
@@ -2188,13 +2192,22 @@ async function saveCoach(coach,isNew){
   showNetStatus('saved','✅ Guardado');setTimeout(hideNetStatus,1500);return true;
 }
 async function deleteCoachDB(id){await sb.from('coaches').delete().eq('id',id);}
+let pendingRecords={};
 async function saveRecord(record){
   const row={id:record.id,gym_id:GYM_ID,coach_id:record.coachId,date:record.date,entry:record.entry,exit:record.exit||null,tipo:record.tipo||'normal',sub_coach_id:(record.subCoachIds&&record.subCoachIds[0])||record.subCoachId||null,sub_coach_ids:(record.subCoachIds&&record.subCoachIds.length?record.subCoachIds:null)};
-  const existing=await sb.from('records').select('id').eq('id',record.id).single();
-  const result=existing.data?await sb.from('records').update(row).eq('id',record.id):await sb.from('records').insert(row);
+  let result;
+  try{
+    const existing=await sb.from('records').select('id').eq('id',record.id).single();
+    result=existing.data?await sb.from('records').update(row).eq('id',record.id):await sb.from('records').insert(row);
+  }catch(e){ result={error:{message:e.message}}; }
   if(result&&result.error){
     console.error('saveRecord failed:',result.error);
-    showToast('⚠️','Erro ao Guardar Registo','O Supabase recusou o registo: '+(result.error.message||JSON.stringify(result.error))+'. Verifica se a coluna sub_coach_ids existe na tabela records.','danger',9000);
+    pendingRecords[record.id]=record;
+    const msg=(result.error.message||JSON.stringify(result.error));
+    showToast('⚠️','Picagem NÃO guardada','O Supabase recusou o registo: '+msg+'. O Staffa vai tentar de novo automaticamente.','danger',12000);
+    try{showNetStatus('offline','⚠️ Picagem por guardar — '+msg.slice(0,80));}catch(e){}
+  } else {
+    delete pendingRecords[record.id];
   }
   return result;
 }
@@ -4654,7 +4667,23 @@ async function saveHorario(){
 }
 
 async function removeHorario(coachId){if(!confirm('Remover horário?'))return;await deleteHorarioDB(coachId);delete horarios[coachId];renderHorarios();}
-function checkHorario(coachId,tipo){const h=horarios[coachId];if(!h||!h.dias)return null;const now=new Date();const dayKey=JS_DAY_TO_KEY[now.getDay()];const diaH=h.dias[dayKey];if(!diaH||!diaH.ativo)return null;const nowMins=now.getHours()*60+now.getMinutes();const tol=h.tolerancia||15;const manhaEntMins=diaH.manha?.entrada?timeToMins(diaH.manha.entrada):null;const manhaSaiMins=diaH.manha?.saida?timeToMins(diaH.manha.saida):null;const tardeEntMins=diaH.tarde?.ativo&&diaH.tarde?.entrada?timeToMins(diaH.tarde.entrada):null;const tardeSaiMins=diaH.tarde?.ativo&&diaH.tarde?.saida?timeToMins(diaH.tarde.saida):null;let referenciaStr=null,diff=999;if(tipo==='entry'){const dM=manhaEntMins!==null?Math.abs(nowMins-manhaEntMins):999;const dT=tardeEntMins!==null?Math.abs(nowMins-tardeEntMins):999;if(dM<=dT){referenciaStr=diaH.manha.entrada;diff=dM;}else{referenciaStr=diaH.tarde.entrada;diff=dT;}}else{const dM=manhaSaiMins!==null?Math.abs(nowMins-manhaSaiMins):999;const dT=tardeSaiMins!==null?Math.abs(nowMins-tardeSaiMins):999;if(dM<=dT){referenciaStr=diaH.manha.saida;diff=dM;}else{referenciaStr=diaH.tarde.saida;diff=dT;}}if(diff>tol){const sinal=nowMins>timeToMins(referenciaStr)?'depois':'antes';return'⚠️ Fora do horário! Definido: '+referenciaStr+' ('+diff+' min '+sinal+')';}return null;}
+function checkHorario(coachId,tipo){
+  try{
+    const h=horarios[coachId];if(!h||!h.dias)return null;
+    const now=new Date();const diaH=h.dias[JS_DAY_TO_KEY[now.getDay()]];
+    if(!diaH||!diaH.ativo)return null;
+    const nowMins=now.getHours()*60+now.getMinutes();const tol=h.tolerancia||15;
+    const campo=tipo==='entry'?'entrada':'saida';
+    const refs=[];
+    if(diaH.manha&&diaH.manha[campo])refs.push(diaH.manha[campo]);
+    if(diaH.tarde&&diaH.tarde.ativo&&diaH.tarde[campo])refs.push(diaH.tarde[campo]);
+    if(!refs.length)return null;
+    let referenciaStr=null,diff=Infinity;
+    refs.forEach(r=>{const d=Math.abs(nowMins-timeToMins(r));if(d<diff){diff=d;referenciaStr=r;}});
+    if(diff>tol){const sinal=nowMins>timeToMins(referenciaStr)?'depois':'antes';return'⚠️ Fora do horário! Definido: '+referenciaStr+' ('+diff+' min '+sinal+')';}
+    return null;
+  }catch(e){console.error('checkHorario:',e);return null;}
+}
 
 // ══════════════════════════════════════════════════
 // ESCALONAMENTO
