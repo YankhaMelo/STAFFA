@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-11-A</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-11-B</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -2060,14 +2060,34 @@ class SBQ {
   upsert(data){this._method='POST';this._body=JSON.stringify(Array.isArray(data)?data:[data]);this._upsert=true;return this;}
   async then(resolve) {
     try {
-      let url=this._url+'?apikey='+this._key+'&select='+this._sel;
-      this._filters.forEach(f=>{url+='&'+f;});
+      const mk=()=>{let url=this._url+'?apikey='+this._key+'&select='+this._sel;this._filters.forEach(f=>{url+='&'+f;});return url;};
       const headers={'Content-Type':'application/json','Authorization':'Bearer '+this._key};
       if(this._single)headers['Accept']='application/vnd.pgrst.object+json';
       if(this._method==='POST')headers['Prefer']=this._upsert?'resolution=merge-duplicates,return=representation':'return=representation';
       if(this._method==='PATCH')headers['Prefer']='return=representation';
-      const res=await fetch(url,{method:this._method,headers,body:this._body||undefined});
-      if(this._method==='DELETE'||(this._method==='PATCH'&&!this._upsert)){resolve({data:null,error:null});return;}
+
+      // GET de listas: o Supabase devolve no máximo 1000 linhas por pedido. Ir buscar TODAS as páginas.
+      if(this._method==='GET'&&!this._single){
+        const hasOrder=this._filters.some(f=>f.startsWith('order='));
+        const PAGE=1000; let all=[], off=0, total=null, tryOrder=!hasOrder;
+        while(true){
+          let url=mk(); if(tryOrder)url+='&order=id.asc';
+          const h=Object.assign({},headers,{'Range-Unit':'items','Range':off+'-'+(off+PAGE-1),'Prefer':'count=exact'});
+          let res=await fetch(url,{method:'GET',headers:h});
+          if(!res.ok&&tryOrder&&off===0){tryOrder=false;url=mk();res=await fetch(url,{method:'GET',headers:h});}
+          if(!res.ok){const e=await res.json().catch(()=>({message:res.statusText}));resolve({data:null,error:e});return;}
+          const text=await res.text(); const page=text?JSON.parse(text):[];
+          all=all.concat(page);
+          const cr=res.headers.get('Content-Range'); if(cr&&cr.includes('/')){const t=cr.split('/')[1];if(t&&t!=='*')total=parseInt(t,10);}
+          off+=page.length;
+          if(page.length===0||(total!==null&&off>=total)||(total===null&&page.length<PAGE))break;
+        }
+        resolve({data:all,error:null});return;
+      }
+
+      const res=await fetch(mk(),{method:this._method,headers,body:this._body||undefined});
+      if(this._method==='DELETE'){ if(!res.ok){const e=await res.json().catch(()=>({message:res.statusText}));resolve({data:null,error:e});return;} resolve({data:null,error:null});return; }
+      if(this._method==='PATCH'&&!this._upsert){ if(!res.ok){const e=await res.json().catch(()=>({message:res.statusText}));resolve({data:null,error:e});return;} resolve({data:null,error:null});return; }
       if(!res.ok){const e=await res.json().catch(()=>({message:res.statusText}));resolve({data:null,error:e});return;}
       const text=await res.text();
       resolve({data:text?JSON.parse(text):null,error:null});
