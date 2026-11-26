@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 26-11-B</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 26-11-C</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1255,11 +1255,14 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
 
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px">
     <div class="section-title" style="flex:1;min-width:160px;margin-top:0">Receção</div>
-    <button class="btn-add" style="padding:6px 12px;font-size:.75rem" onclick="gerarPDFRececaoComentarios()">📄 PDF Receção e Comentários</button>
+    <button class="btn-add" style="padding:6px 12px;font-size:.75rem" onclick="gerarPDFRececaoComentarios('rececao')">📄 PDF Receção</button>
   </div>
   <div id="satisfacao-recepcao" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:8px"></div>
 
-  <div class="section-title" style="margin-top:24px">Feedback dos Alunos</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px">
+    <div class="section-title" style="flex:1;min-width:160px;margin-top:0">Feedback dos Alunos</div>
+    <button class="btn-add" style="padding:6px 12px;font-size:.75rem" onclick="gerarPDFRececaoComentarios('comentarios')">📄 PDF Comentários</button>
+  </div>
   <div id="satisfacao-feedback-list" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 
@@ -3518,55 +3521,59 @@ function pdfTxt(t){
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 // ── PDF partilhável: Receção + comentários dos alunos ──
-function gerarPDFRececaoComentarios(){
+function gerarPDFRececaoComentarios(modo){
+  // modo: 'rececao' (média, distribuição e comentários sobre a receção) | 'comentarios' (comentários e sugestões gerais dos alunos)
   const rs = satisfacaoResults||[];
   if(!rs.length){ alert('Ainda não há respostas.'); return; }
-  const { jsPDF } = window.jspdf;
-  const {doc,dataGeracao} = _coachPdfBase('Receção e Comentários','Questionário de Satisfação — Resumo para partilha');
+  const isRec = modo!=='comentarios';
+  const {doc,dataGeracao} = _coachPdfBase(isRec?'Receção':'Comentários dos Alunos', isRec?'Questionário de Satisfação — Receção':'Questionário de Satisfação — Comentários e sugestões');
   const notas = rs.map(r=>r.data?.recepcao).filter(v=>v!=null);
   const n = notas.length;
   const media = n ? notas.reduce((a,b)=>a+b,0)/n : 0;
-  const comRec = rs.filter(r=>r.data?.recepcao_comentario && r.data.recepcao_comentario.trim());
-  const comGer = rs.filter(r=>r.data?.feedback && r.data.feedback.trim());
+  const comRec = rs.filter(r=>r.data?.recepcao_comentario && pdfTxt(r.data.recepcao_comentario));
+  const comGer = rs.filter(r=>r.data?.feedback && pdfTxt(r.data.feedback));
   const datas = rs.map(r=>new Date(r.created_at)).filter(d=>!isNaN(d)).sort((a,b)=>a-b);
   const periodo = datas.length ? datas[0].toLocaleDateString('pt-PT')+' a '+datas[datas.length-1].toLocaleDateString('pt-PT') : '';
   doc.setTextColor(120,120,120); doc.setFontSize(9); doc.setFont('helvetica','normal');
   doc.text('Período das respostas: '+periodo+'  ·  '+rs.length+(rs.length===1?' questionário':' questionários'), 14, 55);
 
-  // KPIs
-  const kpis=[['MÉDIA DA RECEÇÃO', n? media.toFixed(1)+' / 10':'–'],['AVALIAÇÕES DA RECEÇÃO', String(n)],['COMENTÁRIOS ESCRITOS', String(comRec.length+comGer.length)]];
+  const kpis = isRec
+    ? [['MÉDIA DA RECEÇÃO', n? media.toFixed(1)+' / 10':'–'],['AVALIAÇÕES DA RECEÇÃO', String(n)],['COMENTÁRIOS SOBRE A RECEÇÃO', String(comRec.length)]]
+    : [['COMENTÁRIOS ESCRITOS', String(comGer.length)],['QUESTIONÁRIOS RECEBIDOS', String(rs.length)],['PERÍODO', datas.length? datas[0].toLocaleDateString('pt-PT')+' – '+datas[datas.length-1].toLocaleDateString('pt-PT'):'–']];
   kpis.forEach((k,i)=>{ const x=14+i*62,w=58;
     doc.setFillColor(245,245,245); doc.roundedRect(x,62,w,24,3,3,'F'); doc.setFillColor(255,214,0); doc.rect(x,62,3,24,'F');
     doc.setTextColor(120,120,120); doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.text(k[0],x+8,70);
-    doc.setTextColor(0,0,0); doc.setFontSize(17); doc.setFont('helvetica','bold'); doc.text(k[1],x+8,80); });
+    doc.setTextColor(0,0,0); doc.setFontSize(k[1].length>12?10:17); doc.setFont('helvetica','bold'); doc.text(k[1],x+8,80); });
 
   const secTitle=(t,yy)=>{ doc.setTextColor(0,0,0); doc.setFontSize(11); doc.setFont('helvetica','bold'); doc.text(t,14,yy); doc.setFillColor(255,214,0); doc.rect(14,yy+2,doc.getTextWidth(t),0.8,'F'); };
+  let y=100;
 
-  // Distribuição
-  let y=100; secTitle('DISTRIBUIÇÃO DAS NOTAS DA RECEÇÃO', y); y+=8;
-  const dist=Array(11).fill(0); notas.forEach(v=>{dist[Math.max(1,Math.min(10,Math.round(v)))]++;});
-  const mx=Math.max(1,...dist), chartH=28, baseY=y+chartH, colW=182/10;
-  for(let k=1;k<=10;k++){ const x=14+(k-1)*colW; const h=dist[k]?Math.max(2,(dist[k]/mx)*(chartH-6)):0;
-    if(h){ doc.setFillColor(255,214,0); doc.roundedRect(x+3,baseY-h,colW-6,h,1,1,'F'); doc.setTextColor(0,0,0); doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.text(String(dist[k]),x+colW/2,baseY-h-1.5,{align:'center'}); }
-    else { doc.setFillColor(235,235,235); doc.rect(x+3,baseY-0.6,colW-6,0.6,'F'); }
-    doc.setTextColor(110,110,110); doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.text(String(k),x+colW/2,baseY+5,{align:'center'}); }
-  y=baseY+16;
+  if(isRec){
+    secTitle('DISTRIBUIÇÃO DAS NOTAS DA RECEÇÃO', y); y+=8;
+    const dist=Array(11).fill(0); notas.forEach(v=>{dist[Math.max(1,Math.min(10,Math.round(v)))]++;});
+    const mx=Math.max(1,...dist), chartH=28, baseY=y+chartH, colW=182/10;
+    for(let k=1;k<=10;k++){ const x=14+(k-1)*colW; const h=dist[k]?Math.max(2,(dist[k]/mx)*(chartH-6)):0;
+      if(h){ doc.setFillColor(255,214,0); doc.roundedRect(x+3,baseY-h,colW-6,h,1,1,'F'); doc.setTextColor(0,0,0); doc.setFontSize(8); doc.setFont('helvetica','bold'); doc.text(String(dist[k]),x+colW/2,baseY-h-1.5,{align:'center'}); }
+      else { doc.setFillColor(235,235,235); doc.rect(x+3,baseY-0.6,colW-6,0.6,'F'); }
+      doc.setTextColor(110,110,110); doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.text(String(k),x+colW/2,baseY+5,{align:'center'}); }
+    y=baseY+16;
+  }
 
   const tabela=(titulo,lista,campo)=>{
     if(y>250){ doc.addPage(); y=20; }
     secTitle(titulo,y); y+=5;
-    if(!lista.length){ doc.setTextColor(150,150,150); doc.setFontSize(9); doc.setFont('helvetica','italic'); doc.text('Ainda sem comentários escritos.',14,y+6); y+=16; return; }
-    doc.autoTable({ startY:y, head:[['Comentário','Data']],
-      body: lista.map(r=>[pdfTxt(r.data[campo])||'(sem texto legível)', new Date(r.created_at).toLocaleDateString('pt-PT')]).filter(row=>row[0]!=='(sem texto legível)'),
+    const body = lista.map(r=>[pdfTxt(r.data[campo]), new Date(r.created_at).toLocaleDateString('pt-PT')]);
+    if(!body.length){ doc.setTextColor(150,150,150); doc.setFontSize(9); doc.setFont('helvetica','italic'); doc.text('Ainda sem comentários escritos.',14,y+6); y+=16; return; }
+    doc.autoTable({ startY:y, head:[['Comentário','Data']], body,
       styles:{fontSize:9,cellPadding:3.5,overflow:'linebreak'}, headStyles:{fillColor:[0,0,0],textColor:[255,214,0],fontSize:8},
       alternateRowStyles:{fillColor:[248,248,248]}, columnStyles:{0:{cellWidth:150},1:{cellWidth:32,halign:'right',textColor:[120,120,120]}}, margin:{left:14,right:14,bottom:20} });
     y=doc.lastAutoTable.finalY+12;
   };
-  tabela('COMENTÁRIOS SOBRE A RECEÇÃO', comRec, 'recepcao_comentario');
-  tabela('COMENTÁRIOS E SUGESTÕES DOS ALUNOS', comGer, 'feedback');
+  if(isRec) tabela('COMENTÁRIOS SOBRE A RECEÇÃO', comRec, 'recepcao_comentario');
+  else tabela('COMENTÁRIOS E SUGESTÕES DOS ALUNOS', comGer, 'feedback');
 
   _coachPdfFooter(doc,dataGeracao);
-  doc.save('5.7CrossFit_Rececao_e_Comentarios_'+new Date().toISOString().slice(0,10)+'.pdf');
+  doc.save('5.7CrossFit_'+(isRec?'Rececao':'Comentarios_Alunos')+'_'+new Date().toISOString().slice(0,10)+'.pdf');
 }
 
 async function apagarRespostasSatisfacao(){
