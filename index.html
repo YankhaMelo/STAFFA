@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 26-11-A</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 26-11-B</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -3498,6 +3498,23 @@ async function loadSatisfacaoResults(){
 
 
 
+
+// Limpa texto para PDF (jsPDF/Helvetica só suporta Latin-1; emojis e símbolos especiais estragam o espaçamento)
+function pdfTxt(t){
+  return String(t==null?'':t).normalize('NFC')
+    .replace(/[‘’‚‛′]/g,"'")
+    .replace(/[“”„‟″]/g,'"')
+    .replace(/[‐-―−]/g,'-')
+    .replace(/…/g,'...')
+    .replace(/[•●▪◦]/g,'-')
+    .replace(/[  -   　]/g,' ')
+    .replace(/[​-‍⁠﻿︎️]/g,'')
+    .replace(/[^\n\r\t -~¡-ÿ]/g,'')
+    .replace(/[ \t]{2,}/g,' ')
+    .replace(/\n{3,}/g,'\n\n')
+    .trim();
+}
+
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 // ── PDF partilhável: Receção + comentários dos alunos ──
@@ -3540,7 +3557,7 @@ function gerarPDFRececaoComentarios(){
     secTitle(titulo,y); y+=5;
     if(!lista.length){ doc.setTextColor(150,150,150); doc.setFontSize(9); doc.setFont('helvetica','italic'); doc.text('Ainda sem comentários escritos.',14,y+6); y+=16; return; }
     doc.autoTable({ startY:y, head:[['Comentário','Data']],
-      body: lista.map(r=>[String(r.data[campo]).trim(), new Date(r.created_at).toLocaleDateString('pt-PT')]),
+      body: lista.map(r=>[pdfTxt(r.data[campo])||'(sem texto legível)', new Date(r.created_at).toLocaleDateString('pt-PT')]).filter(row=>row[0]!=='(sem texto legível)'),
       styles:{fontSize:9,cellPadding:3.5,overflow:'linebreak'}, headStyles:{fillColor:[0,0,0],textColor:[255,214,0],fontSize:8},
       alternateRowStyles:{fillColor:[248,248,248]}, columnStyles:{0:{cellWidth:150},1:{cellWidth:32,halign:'right',textColor:[120,120,120]}}, margin:{left:14,right:14,bottom:20} });
     y=doc.lastAutoTable.finalY+12;
@@ -3548,9 +3565,6 @@ function gerarPDFRececaoComentarios(){
   tabela('COMENTÁRIOS SOBRE A RECEÇÃO', comRec, 'recepcao_comentario');
   tabela('COMENTÁRIOS E SUGESTÕES DOS ALUNOS', comGer, 'feedback');
 
-  doc.setTextColor(120,120,120); doc.setFontSize(7.5); doc.setFont('helvetica','italic');
-  if(y>270){ doc.addPage(); y=20; }
-  doc.text('Respostas anónimas: não é guardada qualquer identificação dos alunos.',14,y);
   _coachPdfFooter(doc,dataGeracao);
   doc.save('5.7CrossFit_Rececao_e_Comentarios_'+new Date().toISOString().slice(0,10)+'.pdf');
 }
