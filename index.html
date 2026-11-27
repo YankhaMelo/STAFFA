@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 26-11-C</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 27-11-A</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1857,6 +1857,13 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <label>Tolerância em minutos</label>
       <input type="number" id="horario-tolerancia" min="0" max="60" value="15" placeholder="15" style="width:120px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Mono',monospace;outline:none;">
     </div>
+    <div class="form-group" style="margin-bottom:18px">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:.85rem">
+        <input type="checkbox" id="horario-contar-antecipada" style="width:18px;height:18px;accent-color:var(--accent)">
+        Contar entrada antecipada e horas exatas
+      </label>
+      <div style="font-size:.74rem;color:var(--muted);margin-top:4px">Se entrar antes do horário, esse tempo conta (até 2h antes), por exemplo 9:30 num turno das 10:00. As horas deste coach passam a contar ao minuto, sem arredondar para baixo à hora inteira. As pausas continuam a descontar.</div>
+    </div>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:.88rem;min-width:unset">
         <thead><tr>
@@ -2189,7 +2196,7 @@ async function loadAllData() {
     coaches=(coachesRes.data||[]).map(c=>({id:c.id,name:c.name,role:c.role,aniv:c.aniv,horasSemana:c.horas_semana,valorHora:c.valor_hora,foto:c.foto||null,bio:c.bio||null,telefone:c.telefone||null,idade:c.idade||null,competencias:c.competencias||[]}));
     records=(recordsRes.data||[]).map(r=>({id:r.id,coachId:r.coach_id,date:r.date,entry:r.entry,exit:r.exit,tipo:r.tipo||'normal',subCoachId:r.sub_coach_id,subCoachIds:(r.sub_coach_ids&&r.sub_coach_ids.length?r.sub_coach_ids:(r.sub_coach_id?[r.sub_coach_id]:[]))}));
     faltas=(faltasRes.data||[]).map(f=>({id:f.id,coachId:f.coach_id,date:f.date,tipo:f.tipo,obs:f.obs,feriasInicio:f.ferias_inicio,feriasFim:f.ferias_fim,saidaHora:f.saida_hora,saidaMotivo:f.saida_motivo,auto:f.auto}));
-    horarios={};(horariosRes.data||[]).forEach(h=>{horarios[h.coach_id]={dias:h.dias,tolerancia:h.tolerancia};});
+    horarios={};(horariosRes.data||[]).forEach(h=>{horarios[h.coach_id]={dias:h.dias,tolerancia:h.tolerancia,contarAntecipada:!!(h.dias&&h.dias.opcoes&&h.dias.opcoes.contarAntecipada)};});
     grupos=(gruposRes.data||[]).map(g=>({id:g.id,nome:g.nome,coaches:g.coaches||[],primeiro:g.primeiro,inicio:g.inicio,sabado:g.sabado,domingo:g.domingo}));
     feriasPlaneadas=(feriasRes.data||[]).map(f=>({id:f.id,coachId:f.coach_id,tipo:f.tipo,inicio:f.inicio,fim:f.fim,notas:f.notas}));
     eventos=(eventosRes.data||[]).map(e=>({id:e.id,nome:e.nome,data:e.data,inicio:e.inicio,fim:e.fim,receita:e.receita,despesas:e.despesas,local:e.local||null,inscritos:e.inscritos||null,patrocinadores:e.patrocinadores||null,sessoes:e.sessoes||[],checklist:e.checklist||[]}));
@@ -2365,6 +2372,9 @@ function roundToNearestHour(ms){return Math.floor(ms/3600000)*3600000;}
 
 function calcMsPayroll(record){
   const raw=calcMsPayrollRaw(record);
+  // Coaches com a opção 'contar entrada antecipada': horas exatas (ao minuto), sem arredondar para baixo à hora inteira
+  const hh=horarios[record.coachId];
+  if(hh&&hh.contarAntecipada)return{ms:Math.floor(raw.ms/60000)*60000,cutMs:raw.cutMs,cutInfo:raw.cutInfo};
   return{ms:roundToNearestHour(raw.ms),cutMs:raw.cutMs,cutInfo:raw.cutInfo};
 }
 
@@ -2418,11 +2428,18 @@ function calcMsPayrollRaw(record){
   }
 
   // Always count the scheduled hours (not real hours), exceto se houver saída antecipada registada
-  const effectiveEntry=schedEntry;
+  // Opção por coach: contar a entrada antecipada (horas reais), até 2h antes do horário
+  let earlyCountedMs=0;
+  let effectiveEntry=schedEntry;
+  if(h&&h.contarAntecipada&&rawEntry<schedEntry){
+    const antecipadoMs=Math.min(schedEntry-rawEntry,2*60*60*1000);
+    effectiveEntry=new Date(schedEntry.getTime()-antecipadoMs);
+    earlyCountedMs=antecipadoMs;
+  }
   const effectiveExit=earlyLeaveExit||schedExit;
 
   // Only mark as cut if outside tolerance
-  const entryOutside=Math.abs(rawEntry-schedEntry)>tol&&rawEntry<schedEntry;
+  const entryOutside=!earlyCountedMs&&Math.abs(rawEntry-schedEntry)>tol&&rawEntry<schedEntry;
   const exitOutside=Math.abs(rawExit-schedExit)>tol&&rawExit>schedExit;
   const cutEarlyMs=entryOutside?Math.max(0,schedEntry-rawEntry):0;
   const cutLateMs=exitOutside?Math.max(0,rawExit-schedExit):0;
@@ -2455,6 +2472,7 @@ function calcMsPayrollRaw(record){
     cutInfo=parts.join(', ');
   }
 
+  if(earlyCountedMs>0)cutInfo=(cutInfo?cutInfo+'; ':'')+'+'+formatHours(earlyCountedMs)+' entrada antecipada contada';
   return{ms,cutMs,cutInfo};
 }
 function datesBetween(start,end){const dates=[];let cur=new Date(start+'T12:00:00');const endD=new Date(end+'T12:00:00');while(cur<=endD){dates.push(cur.toISOString().split('T')[0]);cur.setDate(cur.getDate()+1);}return dates;}
@@ -4644,6 +4662,7 @@ function openHorarioModal(coachId){
   document.getElementById('horario-coach-id').value=coachId;
   document.getElementById('horario-modal-sub').textContent=coach.name+' — '+coach.role;
   document.getElementById('horario-tolerancia').value=h?h.tolerancia:15;
+  document.getElementById('horario-contar-antecipada').checked=!!(h&&h.contarAntecipada);
   const tbody=document.getElementById('horario-dias-body');
   tbody.innerHTML=DIAS_KEY.map((key,i)=>{
     const dia=h&&h.dias&&h.dias[key]?h.dias[key]:{ativo:false,manha:{entrada:'',saida:''},tarde:{ativo:false,entrada:'',saida:''},pausas:[]};
@@ -4763,7 +4782,9 @@ async function saveHorario(){
       totalMins+=Math.max(0,dayMins);
     }
   }
-  horarios[coachId]={dias,tolerancia};
+  const contarAntecipada=document.getElementById('horario-contar-antecipada').checked;
+  dias.opcoes={contarAntecipada};
+  horarios[coachId]={dias,tolerancia,contarAntecipada};
   await saveHorarioDB(coachId,horarios[coachId]);
   if(totalMins>0){const coach=coaches.find(c=>c.id===coachId);if(coach){coach.horasSemana=parseFloat((totalMins/60).toFixed(1));await saveCoach(coach,false);}}
   renderHorarios();closeModal('horario-modal');
