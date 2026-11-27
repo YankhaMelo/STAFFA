@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 27-11-A</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 27-11-B</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1860,9 +1860,9 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
     <div class="form-group" style="margin-bottom:18px">
       <label style="display:flex;align-items:center;gap:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:.85rem">
         <input type="checkbox" id="horario-contar-antecipada" style="width:18px;height:18px;accent-color:var(--accent)">
-        Contar entrada antecipada e horas exatas
+        Contar entrada antecipada e meias horas
       </label>
-      <div style="font-size:.74rem;color:var(--muted);margin-top:4px">Se entrar antes do horário, esse tempo conta (até 2h antes), por exemplo 9:30 num turno das 10:00. As horas deste coach passam a contar ao minuto, sem arredondar para baixo à hora inteira. As pausas continuam a descontar.</div>
+      <div style="font-size:.74rem;color:var(--muted);margin-top:4px">Se entrar antes do horário, esse tempo conta (até 2h antes), por exemplo 9:30 num turno das 10:00. As horas deste coach passam a contar em meias horas (arredonda para baixo aos 30 min, em vez da hora inteira). As pausas continuam a descontar.</div>
     </div>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:.88rem;min-width:unset">
@@ -2372,9 +2372,9 @@ function roundToNearestHour(ms){return Math.floor(ms/3600000)*3600000;}
 
 function calcMsPayroll(record){
   const raw=calcMsPayrollRaw(record);
-  // Coaches com a opção 'contar entrada antecipada': horas exatas (ao minuto), sem arredondar para baixo à hora inteira
+  // Coaches com a opção 'contar entrada antecipada': contar meias horas (arredonda para baixo aos 30 min em vez da hora inteira)
   const hh=horarios[record.coachId];
-  if(hh&&hh.contarAntecipada)return{ms:Math.floor(raw.ms/60000)*60000,cutMs:raw.cutMs,cutInfo:raw.cutInfo};
+  if(hh&&hh.contarAntecipada)return{ms:Math.floor(raw.ms/1800000)*1800000,cutMs:raw.cutMs,cutInfo:raw.cutInfo};
   return{ms:roundToNearestHour(raw.ms),cutMs:raw.cutMs,cutInfo:raw.cutInfo};
 }
 
