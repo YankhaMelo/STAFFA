@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 27-11-B</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 30-11-A</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -2252,10 +2252,17 @@ async function saveFalta(falta){
 }
 async function deleteFaltaDB(id){await sb.from('faltas').delete().eq('id',id);}
 async function saveHorarioDB(coachId,h){
-  const existing=await sb.from('horarios').select('id').eq('coach_id',coachId).eq('gym_id',GYM_ID).single();
   const row={gym_id:GYM_ID,coach_id:coachId,dias:h.dias,tolerancia:h.tolerancia};
-  if(existing.data)await sb.from('horarios').update(row).eq('coach_id',coachId).eq('gym_id',GYM_ID);
-  else await sb.from('horarios').insert(row);
+  let result;
+  try{
+    const existing=await sb.from('horarios').select('id').eq('coach_id',coachId).eq('gym_id',GYM_ID).single();
+    result=existing.data?await sb.from('horarios').update(row).eq('coach_id',coachId).eq('gym_id',GYM_ID):await sb.from('horarios').insert(row);
+  }catch(e){result={error:{message:e.message}};}
+  if(result&&result.error){
+    console.error('saveHorarioDB failed:',result.error);
+    showToast('⚠️','Horário NÃO guardado','O Supabase recusou: '+(result.error.message||JSON.stringify(result.error)),'danger',15000);
+  }
+  return result;
 }
 async function deleteHorarioDB(coachId){await sb.from('horarios').delete().eq('coach_id',coachId).eq('gym_id',GYM_ID);}
 async function saveFeriasDB(f){
@@ -2368,13 +2375,14 @@ function getScheduledShift(coachId,recordDate,entry,exit){
 
 // Calculate payroll ms: clamps entry/exit to scheduled shift only if day has active schedule,
 // subtracts pausas. Returns {ms, cutMs, cutInfo}
+function coachContaAntecipada(id){const m=gymConfig&&gymConfig.contarAntecipada;return !!((m&&m[id])||(horarios[id]&&horarios[id].contarAntecipada));}
+function horasPagas(ms,id){return coachContaAntecipada(id)?Math.floor(ms/1800000)/2:Math.floor(ms/3600000);}
 function roundToNearestHour(ms){return Math.floor(ms/3600000)*3600000;}
 
 function calcMsPayroll(record){
   const raw=calcMsPayrollRaw(record);
   // Coaches com a opção 'contar entrada antecipada': contar meias horas (arredonda para baixo aos 30 min em vez da hora inteira)
-  const hh=horarios[record.coachId];
-  if(hh&&hh.contarAntecipada)return{ms:Math.floor(raw.ms/1800000)*1800000,cutMs:raw.cutMs,cutInfo:raw.cutInfo};
+  if(coachContaAntecipada(record.coachId))return{ms:Math.floor(raw.ms/1800000)*1800000,cutMs:raw.cutMs,cutInfo:raw.cutInfo};
   return{ms:roundToNearestHour(raw.ms),cutMs:raw.cutMs,cutInfo:raw.cutInfo};
 }
 
@@ -2431,7 +2439,7 @@ function calcMsPayrollRaw(record){
   // Opção por coach: contar a entrada antecipada (horas reais), até 2h antes do horário
   let earlyCountedMs=0;
   let effectiveEntry=schedEntry;
-  if(h&&h.contarAntecipada&&rawEntry<schedEntry){
+  if(coachContaAntecipada(scheduleCoachId)&&rawEntry<schedEntry){
     const antecipadoMs=Math.min(schedEntry-rawEntry,2*60*60*1000);
     effectiveEntry=new Date(schedEntry.getTime()-antecipadoMs);
     earlyCountedMs=antecipadoMs;
@@ -2747,7 +2755,7 @@ async function openCoachMonthSummary(coachId, ms){
   let totalMs=0;mRecs.forEach(r=>totalMs+=calcMsPayroll(r).ms);
   const dias=[...new Set(mRecs.map(r=>r.date))].length;
   const avgMs=dias>0?totalMs/dias:0;
-  const baseHoras=Math.floor(totalMs/3600000);
+  const baseHoras=horasPagas(totalMs,coachId);
   const baseValor=coach.valorHora?baseHoras*coach.valorHora:null;
   const mesLabel=MONTHS_PT[parseInt(ms.split('-')[1])-1]+' '+ms.split('-')[0];
   const isMesAtual=today.startsWith(ms);
@@ -4065,7 +4073,7 @@ function renderExtrasSummary(){
   const ms=currentYear+'-'+String(currentMonth+1).padStart(2,'0');
   const mRecs=records.filter(r=>r.coachId===exportCoachId&&r.date.startsWith(ms)&&r.exit);
   let baseMs=0;mRecs.forEach(r=>baseMs+=calcMsPayroll(r).ms);
-  const baseHoras=Math.floor(baseMs/3600000);
+  const baseHoras=horasPagas(baseMs,exportCoachId);
   const baseValor=baseHoras*(coach?.valorHora||0);
   const extrasTotal=currentExtras.reduce((a,e)=>a+e.valorEuros,0);
   const totalGeral=baseValor+extrasTotal;
@@ -4288,7 +4296,7 @@ function exportXLSX(coach,byDay,totalMs,days,monthLabel,extras){
     extras.forEach(e=>{rows.push([e.desc,e.tipo==='horas'?'Horas Extra':'Valor Fixo',e.tipo==='horas'?e.val+'h':'–',e.valorEuros.toFixed(2)]);});
     const extrasTotal=extras.reduce((a,e)=>a+e.valorEuros,0);
     rows.push(['TOTAL EXTRAS:','','',extrasTotal.toFixed(2)]);
-    if(coach.valorHora){const baseHoras=Math.floor(totalMs/3600000);const baseValor=baseHoras*coach.valorHora;rows.push([]);rows.push(['RESUMO FINANCEIRO']);rows.push(['Horas Base ('+baseHoras+'h × '+coach.valorHora+'€/h):','','',baseValor.toFixed(2)]);rows.push(['Extras:','','',extrasTotal.toFixed(2)]);rows.push(['TOTAL A RECEBER:','','',( baseValor+extrasTotal).toFixed(2)]);}
+    if(coach.valorHora){const baseHoras=horasPagas(totalMs,coach.id);const baseValor=baseHoras*coach.valorHora;rows.push([]);rows.push(['RESUMO FINANCEIRO']);rows.push(['Horas Base ('+baseHoras+'h × '+coach.valorHora+'€/h):','','',baseValor.toFixed(2)]);rows.push(['Extras:','','',extrasTotal.toFixed(2)]);rows.push(['TOTAL A RECEBER:','','',( baseValor+extrasTotal).toFixed(2)]);}
   }
   rows.push([],['Assinatura:','___________________________']);
   const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:14},{wch:14},{wch:8},{wch:10},{wch:10},{wch:12},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,monthLabel);XLSX.writeFile(wb,'57CrossFit_'+coach.name.replace(/ /g,'_')+'_'+monthLabel.replace(/ /g,'_')+'.xlsx');closeModal('export-modal');
@@ -4303,7 +4311,7 @@ function exportPDF(coach,byDay,totalMs,normalMs,subMs,days,monthLabel,sigData,ex
   doc.setTextColor(30,30,30);doc.setFontSize(16);doc.setFont('helvetica','bold');doc.text(coach.name,14,40);
   doc.setFontSize(10);doc.setFont('helvetica','normal');doc.setTextColor(120,120,120);doc.text(coach.role,14,47);
 
-  const baseHoras=Math.floor(totalMs/3600000);
+  const baseHoras=horasPagas(totalMs,coach.id);
   const subHoras=Math.floor(subMs/3600000);
   const normalHoras=Math.max(0,baseHoras-subHoras); // garante que Normal + Sub soma sempre ao total (sem "perder" minutos em duplicado)
   const extrasTotal=extras?extras.reduce((a,e)=>a+e.valorEuros,0):0;
@@ -4662,7 +4670,7 @@ function openHorarioModal(coachId){
   document.getElementById('horario-coach-id').value=coachId;
   document.getElementById('horario-modal-sub').textContent=coach.name+' — '+coach.role;
   document.getElementById('horario-tolerancia').value=h?h.tolerancia:15;
-  document.getElementById('horario-contar-antecipada').checked=!!(h&&h.contarAntecipada);
+  document.getElementById('horario-contar-antecipada').checked=coachContaAntecipada(coachId);
   const tbody=document.getElementById('horario-dias-body');
   tbody.innerHTML=DIAS_KEY.map((key,i)=>{
     const dia=h&&h.dias&&h.dias[key]?h.dias[key]:{ativo:false,manha:{entrada:'',saida:''},tarde:{ativo:false,entrada:'',saida:''},pausas:[]};
@@ -4785,6 +4793,8 @@ async function saveHorario(){
   const contarAntecipada=document.getElementById('horario-contar-antecipada').checked;
   dias.opcoes={contarAntecipada};
   horarios[coachId]={dias,tolerancia,contarAntecipada};
+  gymConfig=gymConfig||{};gymConfig.contarAntecipada={...(gymConfig.contarAntecipada||{}),[coachId]:contarAntecipada};
+  try{await saveGymConfig();}catch(e){showToast('⚠️','Opção não guardada',e.message,'danger',15000);}
   await saveHorarioDB(coachId,horarios[coachId]);
   if(totalMins>0){const coach=coaches.find(c=>c.id===coachId);if(coach){coach.horasSemana=parseFloat((totalMins/60).toFixed(1));await saveCoach(coach,false);}}
   renderHorarios();closeModal('horario-modal');
