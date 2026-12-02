@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 30-11-A</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 02-12-B</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -2384,7 +2384,7 @@ function getScheduledShift(coachId,recordDate,entry,exit){
 // subtracts pausas. Returns {ms, cutMs, cutInfo}
 function coachContaAntecipada(id){if(coachPagaMinutos(id))return false;const m=gymConfig&&gymConfig.contarAntecipada;return !!((m&&m[id])||(horarios[id]&&horarios[id].contarAntecipada));}
 // Opção por coach: pagar ao minuto (regra de 3 sobre o valor/hora) o tempo antes do horário
-function coachPagaMinutos(id){const m=gymConfig&&gymConfig.pagarMinutos;if(m&&Object.prototype.hasOwnProperty.call(m,id))return !!m[id];return !!(horarios[id]&&horarios[id].pagarMinutos);}
+function coachPagaMinutos(id){const h=horarios[id];if(h&&h.dias&&h.dias.opcoes&&typeof h.dias.opcoes.pagarMinutos==='boolean')return h.dias.opcoes.pagarMinutos;const m=gymConfig&&gymConfig.pagarMinutos;return !!(m&&m[id]);}
 // Formata horas decimais como 4h15 (ou 4h quando são horas certas)
 function fmtHorasPagas(h){const m=Math.round((h||0)*60);const hh=Math.floor(m/60),mm=m%60;return mm?hh+'h'+String(mm).padStart(2,'0'):hh+'h';}
 function horasPagas(ms,id){if(coachPagaMinutos(id))return Math.round(ms/60000)/60;return coachContaAntecipada(id)?Math.floor(ms/1800000)/2:Math.floor(ms/3600000);}
@@ -4411,12 +4411,12 @@ function exportPDF(coach,byDay,totalMs,normalMs,subMs,days,monthLabel,sigData,ex
   });
   tableRows.push(['','','','TOTAL MES','','',formatHours(totalMs)]);
 
-  doc.autoTable({startY,head:[['Data','Turno','Entrada','Saida','H. Turno','Pausas','Total Dia']],body:tableRows.length>0?tableRows:[['Sem registos','','','','','','']],styles:{fontSize:9,cellPadding:3},headStyles:{fillColor:[0,0,0],textColor:[255,214,0],fontStyle:'bold'},alternateRowStyles:{fillColor:[250,250,250]},columnStyles:{0:{cellWidth:36},1:{cellWidth:18},2:{cellWidth:18},3:{cellWidth:18},4:{cellWidth:18},5:{cellWidth:30},6:{cellWidth:22}},margin:{left:14,right:14},didParseCell:function(data){if(data.row.index===tableRows.length-1){data.cell.styles.fillColor=[0,0,0];data.cell.styles.textColor=[255,214,0];data.cell.styles.fontStyle='bold';}else if(cutRowIndexes.includes(data.row.index)){data.cell.styles.fillColor=[255,235,200];if(data.column.index===2||data.column.index===3){data.cell.styles.textColor=[200,100,0];data.cell.styles.fontStyle='bold';}}}});
+  doc.autoTable({startY,head:[['Data','Turno','Entrada','Saida','H. Turno','Pausas','Total Dia']],body:tableRows.length>0?tableRows:[['Sem registos','','','','','','']],styles:{fontSize:9,cellPadding:3},headStyles:{fillColor:[0,0,0],textColor:[255,214,0],fontStyle:'bold'},alternateRowStyles:{fillColor:[250,250,250]},columnStyles:{0:{cellWidth:36},1:{cellWidth:18},2:{cellWidth:18},3:{cellWidth:18},4:{cellWidth:18},5:{cellWidth:30},6:{cellWidth:22}},margin:{left:14,right:14},didParseCell:function(data){if(data.section!=='body')return;if(data.row.index===tableRows.length-1){data.cell.styles.fillColor=[0,0,0];data.cell.styles.textColor=[255,214,0];data.cell.styles.fontStyle='bold';}else if(cutRowIndexes.includes(data.row.index)){data.cell.styles.fillColor=[255,235,200];if(data.column.index===2||data.column.index===3){data.cell.styles.textColor=[200,100,0];data.cell.styles.fontStyle='bold';}}}});
 
   let afterY=doc.lastAutoTable.finalY+6;
   if(cutRowIndexes.length>0){
     doc.setFontSize(7);doc.setFont('helvetica','italic');doc.setTextColor(200,100,0);
-    doc.text('🔶 Linhas a laranja: picagem fora do horário definido — apenas o horário previsto foi contabilizado.',14,afterY);
+    doc.text('Linhas a laranja: picagem fora do horário definido — apenas o horário previsto foi contabilizado.',14,afterY);
     afterY+=8;
   }
 
