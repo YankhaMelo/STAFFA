@@ -678,7 +678,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 02-12-B</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 02-12-C</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1867,9 +1867,9 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
     <div class="form-group" style="margin-bottom:18px">
       <label style="display:flex;align-items:center;gap:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:.85rem">
         <input type="checkbox" id="horario-pagar-minutos" onchange="if(this.checked)document.getElementById('horario-contar-antecipada').checked=false" style="width:18px;height:18px;accent-color:var(--accent)">
-        Contar nas horas, ao minuto, o tempo antes do horário
+        Contar as horas do horário ao minuto (sem arredondar)
       </label>
-      <div style="font-size:.74rem;color:var(--muted);margin-top:4px">Os minutos reais que entrar antes do horário (até 2h por dia) somam-se às horas desse dia, sem arredondar (ex.: turno de 4h com entrada 15 min antes = 4h15). O valor a receber segue as horas ao minuto (regra de 3: 15 min = valor/hora ÷ 4). Não se acumula com a opção de cima.</div>
+      <div style="font-size:.74rem;color:var(--muted);margin-top:4px">As horas seguem exatamente o horário definido, menos as pausas, sem arredondar à hora (ex.: 06:00 → 11:00 com 45 min de pausas = 4h15). Picar antes ou depois do horário não acrescenta minutos. O valor a receber segue as horas ao minuto (regra de 3: 15 min = valor/hora ÷ 4). Não se acumula com a opção de cima.</div>
     </div>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-size:.88rem;min-width:unset">
@@ -2383,7 +2383,7 @@ function getScheduledShift(coachId,recordDate,entry,exit){
 // Calculate payroll ms: clamps entry/exit to scheduled shift only if day has active schedule,
 // subtracts pausas. Returns {ms, cutMs, cutInfo}
 function coachContaAntecipada(id){if(coachPagaMinutos(id))return false;const m=gymConfig&&gymConfig.contarAntecipada;return !!((m&&m[id])||(horarios[id]&&horarios[id].contarAntecipada));}
-// Opção por coach: pagar ao minuto (regra de 3 sobre o valor/hora) o tempo antes do horário
+// Opção por coach: contar as horas do horário ao minuto, sem arredondar à hora (valor = horas ao minuto × valor/hora)
 function coachPagaMinutos(id){const h=horarios[id];if(h&&h.dias&&h.dias.opcoes&&typeof h.dias.opcoes.pagarMinutos==='boolean')return h.dias.opcoes.pagarMinutos;const m=gymConfig&&gymConfig.pagarMinutos;return !!(m&&m[id]);}
 // Formata horas decimais como 4h15 (ou 4h quando são horas certas)
 function fmtHorasPagas(h){const m=Math.round((h||0)*60);const hh=Math.floor(m/60),mm=m%60;return mm?hh+'h'+String(mm).padStart(2,'0'):hh+'h';}
@@ -2393,9 +2393,10 @@ function roundToNearestHour(ms){return Math.floor(ms/3600000)*3600000;}
 function calcMsPayroll(record){
   const raw=calcMsPayrollRaw(record);
   // Coaches com a opção 'contar entrada antecipada': contar meias horas (arredonda para baixo aos 30 min em vez da hora inteira)
-  if(coachContaAntecipada(record.coachId))return{ms:Math.floor(raw.ms/1800000)*1800000+(raw.antecipadoMs||0),cutMs:raw.cutMs,cutInfo:raw.cutInfo,antecipadoMs:raw.antecipadoMs||0};
-  // Minutos antes do horário (opção por coach) somam-se às horas do turno, sem arredondar (ex.: 4h15)
-  return{ms:roundToNearestHour(raw.ms)+(raw.antecipadoMs||0),cutMs:raw.cutMs,cutInfo:raw.cutInfo,antecipadoMs:raw.antecipadoMs||0};
+  // Opção por coach 'horário ao minuto': nos dias com horário, conta exatamente as horas do horário (menos pausas), sem arredondar à hora
+  if(coachPagaMinutos(record.coachId)&&raw.agendado)return{ms:Math.floor(raw.ms/60000)*60000,cutMs:raw.cutMs,cutInfo:raw.cutInfo};
+  if(coachContaAntecipada(record.coachId))return{ms:Math.floor(raw.ms/1800000)*1800000,cutMs:raw.cutMs,cutInfo:raw.cutInfo};
+  return{ms:roundToNearestHour(raw.ms),cutMs:raw.cutMs,cutInfo:raw.cutInfo};
 }
 
 function calcMsPayrollRaw(record){
@@ -2458,14 +2459,8 @@ function calcMsPayrollRaw(record){
   }
   const effectiveExit=earlyLeaveExit||schedExit;
 
-  // Opção por coach: minutos antes do horário pagos à parte, ao minuto (até 2h)
-  let antecipadoMs=0;
-  if(coachPagaMinutos(scheduleCoachId)&&rawEntry<schedEntry){
-    antecipadoMs=Math.min(Math.floor((schedEntry-rawEntry)/60000)*60000,2*60*60*1000);
-  }
-
   // Only mark as cut if outside tolerance
-  const entryOutside=!earlyCountedMs&&!antecipadoMs&&Math.abs(rawEntry-schedEntry)>tol&&rawEntry<schedEntry;
+  const entryOutside=!earlyCountedMs&&Math.abs(rawEntry-schedEntry)>tol&&rawEntry<schedEntry;
   const exitOutside=Math.abs(rawExit-schedExit)>tol&&rawExit>schedExit;
   const cutEarlyMs=entryOutside?Math.max(0,schedEntry-rawEntry):0;
   const cutLateMs=exitOutside?Math.max(0,rawExit-schedExit):0;
@@ -2499,7 +2494,7 @@ function calcMsPayrollRaw(record){
   }
 
   if(earlyCountedMs>0)cutInfo=(cutInfo?cutInfo+'; ':'')+'+'+formatHours(earlyCountedMs)+' entrada antecipada contada';
-  return{ms,cutMs,cutInfo,antecipadoMs};
+  return{ms,cutMs,cutInfo,agendado:true};
 }
 function datesBetween(start,end){const dates=[];let cur=new Date(start+'T12:00:00');const endD=new Date(end+'T12:00:00');while(cur<=endD){dates.push(cur.toISOString().split('T')[0]);cur.setDate(cur.getDate()+1);}return dates;}
 function workingDaysBetween(start,end,coachId){const all=datesBetween(start,end);const h=horarios[coachId];if(!h||!h.dias)return all.filter(d=>{const dow=new Date(d+'T12:00:00').getDay();const key=JS_DAY_TO_KEY[dow];return gymHorario[key]?.ativo!==false;});return all.filter(d=>{const dow=new Date(d+'T12:00:00').getDay();const key=JS_DAY_TO_KEY[dow];return h.dias[key]?.ativo===true;});}
@@ -2716,7 +2711,7 @@ function renderAdmin(){
 
   const tbody=document.getElementById('records-body');
   if(todayRecs.length===0){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">Sem registos hoje</td></tr>';}
-  else{tbody.innerHTML=[...todayRecs].reverse().map(r=>{const coach=coaches.find(c=>c.id===r.coachId);const{ms:payMs,cutMs,cutInfo,antecipadoMs}=r.exit?calcMsPayroll(r):{ms:0,cutMs:0,cutInfo:null,antecipadoMs:0};const hasCut=cutMs>0;const subIds=r.subCoachIds&&r.subCoachIds.length?r.subCoachIds:(r.subCoachId?[r.subCoachId]:[]);const subNames=subIds.map(id=>coaches.find(c=>c.id===id)?.name.split(' ')[0]||'?').join(', ');return`<tr style="${hasCut?'background:rgba(255,150,0,.07);border-left:3px solid #f97316':''}"><td><strong>${coach?coach.name:'?'}</strong>${r.tipo==='substituicao'?'<br><span style="font-size:.72rem;color:#ff9900">🔄 Sub: '+(subNames||'?')+'</span>':''}${r.tipo==='hybrid'?'<br><span style="font-size:.72rem;color:#a78bfa">🌀 Hybrid Day'+(subNames?' ('+subNames+')':'')+'</span>':''}${r.tipo==='evento'?'<br><span style="font-size:.72rem;color:#2dd4bf">📅 Evento</span>':''}${hasCut?`<br><span style="font-size:.68rem;color:#f97316;font-family:'DM Mono',monospace">⚠ Fora de horas: ${cutInfo}</span>`:''}${antecipadoMs>0?`<br><span style="font-size:.68rem;color:var(--success);font-family:'DM Mono',monospace">+${Math.round(antecipadoMs/60000)} min antes do horário (contam nas horas)</span>`:''}</td><td style="font-family:'DM Mono',monospace;${hasCut?'color:#f97316':''}">${formatTime(r.entry)}</td><td style="font-family:'DM Mono',monospace;${hasCut?'color:#f97316':''}">${formatTime(r.exit)}</td><td style="font-family:'DM Mono',monospace">${r.exit?formatHours(payMs):'–'}</td><td><span class="badge ${!r.exit?'badge-in':'badge-out'}">${!r.exit?'Presente':'Saiu'}</span></td></tr>`;}).join('');}
+  else{tbody.innerHTML=[...todayRecs].reverse().map(r=>{const coach=coaches.find(c=>c.id===r.coachId);const{ms:payMs,cutMs,cutInfo}=r.exit?calcMsPayroll(r):{ms:0,cutMs:0,cutInfo:null};const hasCut=cutMs>0;const subIds=r.subCoachIds&&r.subCoachIds.length?r.subCoachIds:(r.subCoachId?[r.subCoachId]:[]);const subNames=subIds.map(id=>coaches.find(c=>c.id===id)?.name.split(' ')[0]||'?').join(', ');return`<tr style="${hasCut?'background:rgba(255,150,0,.07);border-left:3px solid #f97316':''}"><td><strong>${coach?coach.name:'?'}</strong>${r.tipo==='substituicao'?'<br><span style="font-size:.72rem;color:#ff9900">🔄 Sub: '+(subNames||'?')+'</span>':''}${r.tipo==='hybrid'?'<br><span style="font-size:.72rem;color:#a78bfa">🌀 Hybrid Day'+(subNames?' ('+subNames+')':'')+'</span>':''}${r.tipo==='evento'?'<br><span style="font-size:.72rem;color:#2dd4bf">📅 Evento</span>':''}${hasCut?`<br><span style="font-size:.68rem;color:#f97316;font-family:'DM Mono',monospace">⚠ Fora de horas: ${cutInfo}</span>`:''}</td><td style="font-family:'DM Mono',monospace;${hasCut?'color:#f97316':''}">${formatTime(r.entry)}</td><td style="font-family:'DM Mono',monospace;${hasCut?'color:#f97316':''}">${formatTime(r.exit)}</td><td style="font-family:'DM Mono',monospace">${r.exit?formatHours(payMs):'–'}</td><td><span class="badge ${!r.exit?'badge-in':'badge-out'}">${!r.exit?'Presente':'Saiu'}</span></td></tr>`;}).join('');}
 
   const ms2=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
   document.getElementById('coaches-manage-body').innerHTML=coaches.map(c=>{
@@ -4689,7 +4684,7 @@ function calcHorasSemana(coachId){
 }
 
 function fmtHorasSemana(mins){if(!mins||mins<=0)return'–';const h=Math.floor(mins/60),m=mins%60;return m>0?`${h}h${String(m).padStart(2,'0')}m`:`${h}h`;}
-function renderHorarios(){const tbody=document.getElementById('horarios-body');tbody.innerHTML=coaches.map(c=>{const h=horarios[c.id];const diasAtivos=h?DIAS_KEY.filter(d=>h.dias&&h.dias[d]&&h.dias[d].ativo):[];const resumo=diasAtivos.length>0?diasAtivos.map(d=>DIAS_SEMANA[DIAS_KEY.indexOf(d)].substring(0,3)).join(', '):'–';const horasSemMins=calcHorasSemana(c.id);return`<tr><td><strong>${c.name}</strong><br><span style="font-size:.75rem;color:var(--muted)">${c.role}</span></td><td style="font-size:.82rem;color:var(--accent)">${resumo}${coachPagaMinutos(c.id)?'<br><span class="badge badge-success" style="font-size:.62rem">Antes do horário conta ao minuto</span>':''}</td><td>${horasSemMins>0?`<span style="font-family:'DM Mono',monospace;font-size:.95rem;color:var(--accent);font-weight:700">${fmtHorasSemana(horasSemMins)}</span>`:'<span style="color:var(--muted);font-size:.82rem">Sem horário</span>'}</td><td style="font-family:'DM Mono',monospace">${h?h.tolerancia+'m':'–'}</td><td><button class="btn-add" style="font-size:.78rem;padding:6px 12px" onclick="openHorarioModal('${c.id}')">${h?'✏️ Editar':'+ Definir'}</button>${h?`<button class="delete-btn" onclick="removeHorario('${c.id}')">Remover</button>`:''}</td></tr>`;}).join('');}
+function renderHorarios(){const tbody=document.getElementById('horarios-body');tbody.innerHTML=coaches.map(c=>{const h=horarios[c.id];const diasAtivos=h?DIAS_KEY.filter(d=>h.dias&&h.dias[d]&&h.dias[d].ativo):[];const resumo=diasAtivos.length>0?diasAtivos.map(d=>DIAS_SEMANA[DIAS_KEY.indexOf(d)].substring(0,3)).join(', '):'–';const horasSemMins=calcHorasSemana(c.id);return`<tr><td><strong>${c.name}</strong><br><span style="font-size:.75rem;color:var(--muted)">${c.role}</span></td><td style="font-size:.82rem;color:var(--accent)">${resumo}${coachPagaMinutos(c.id)?'<br><span class="badge badge-success" style="font-size:.62rem">Horário contado ao minuto</span>':''}</td><td>${horasSemMins>0?`<span style="font-family:'DM Mono',monospace;font-size:.95rem;color:var(--accent);font-weight:700">${fmtHorasSemana(horasSemMins)}</span>`:'<span style="color:var(--muted);font-size:.82rem">Sem horário</span>'}</td><td style="font-family:'DM Mono',monospace">${h?h.tolerancia+'m':'–'}</td><td><button class="btn-add" style="font-size:.78rem;padding:6px 12px" onclick="openHorarioModal('${c.id}')">${h?'✏️ Editar':'+ Definir'}</button>${h?`<button class="delete-btn" onclick="removeHorario('${c.id}')">Remover</button>`:''}</td></tr>`;}).join('');}
 
 function openHorarioModal(coachId){
   const coach=coaches.find(c=>c.id===coachId);
