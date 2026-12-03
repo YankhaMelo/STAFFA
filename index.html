@@ -685,7 +685,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-12-B</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-12-C</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1991,6 +1991,10 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
     <p style="margin-bottom:20px">Introduza o PIN de acesso</p>
     <div class="form-group"><label>PIN</label><input type="password" id="pin-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkPin()" style="letter-spacing:4px;font-size:1.2rem;text-align:center;"></div>
     <div id="pin-error" style="display:none;color:var(--danger);font-size:.82rem;margin-bottom:12px;font-family:'DM Mono',monospace;">PIN incorreto. Tente novamente.</div>
+    <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:.8rem;color:var(--muted);margin:0 0 12px;text-transform:none;letter-spacing:0">
+      <input type="checkbox" id="pin-remember" style="width:17px;height:17px;margin-top:1px;accent-color:var(--accent);flex-shrink:0">
+      <span>Manter administrador iniciado neste dispositivo<br><span style="font-size:.7rem">Use só no seu telemóvel ou computador pessoal.</span></span>
+    </label>
     <button class="btn-scan" onclick="checkPin()">Entrar</button>
     <button class="btn-secondary" onclick="closeModal('pin-modal')">Cancelar</button>
   </div>
@@ -2135,6 +2139,24 @@ async function pinHash(gymId,pin){
 function getRemembered(){try{return JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');}catch(e){return null;}}
 function setRemembered(obj){try{if(obj)localStorage.setItem(REMEMBER_KEY,JSON.stringify(obj));else localStorage.removeItem(REMEMBER_KEY);}catch(e){}}
 async function rememberDevice(gymId,pin){setRemembered({id:gymId,k:await pinHash(gymId,pin),ts:Date.now()});}
+// Administrador lembrado neste dispositivo (só se a pessoa marcar a caixa no ecrã "Área Restrita")
+const ADMIN_REMEMBER_KEY='staffa_admin_remember';
+async function rememberAdminChoice(pin){
+  const el=document.getElementById('pin-remember');
+  if(!el||!el.checked)return;
+  try{localStorage.setItem(ADMIN_REMEMBER_KEY,JSON.stringify({id:GYM_ID,k:await pinHash(GYM_ID,pin),ts:Date.now()}));}catch(e){}
+  await rememberDevice(GYM_ID,pin); // o PIN de administrador também abre o Staffa, por isso a entrada fica lembrada
+}
+async function restoreRememberedAdmin(){
+  try{
+    const r=JSON.parse(localStorage.getItem(ADMIN_REMEMBER_KEY)||'null');
+    if(!r)return;
+    const valid=r.id===GYM_ID&&ADMIN_PIN&&Date.now()-(r.ts||0)<=REMEMBER_DAYS*86400000&&r.k===await pinHash(GYM_ID,ADMIN_PIN);
+    if(!valid){localStorage.removeItem(ADMIN_REMEMBER_KEY);return;}
+    r.ts=Date.now();localStorage.setItem(ADMIN_REMEMBER_KEY,JSON.stringify(r));
+    adminUnlocked=true;unlockAdminNav();
+  }catch(e){}
+}
 async function tryRememberedLogin(){
   const r=getRemembered();
   if(!r||!r.id||!r.k)return false;
@@ -2216,6 +2238,7 @@ async function loginWithGym(gym) {
   document.getElementById('gym-name-nav').textContent=gym.name;
   showNetStatus('saving','⏳ A carregar dados...');
   await loadAllData();
+  await restoreRememberedAdmin();
   showNetStatus('saved','✅ Ligado');
   setTimeout(()=>hideNetStatus(),2000);
   document.getElementById('login-screen').classList.add('hidden');
@@ -2340,8 +2363,8 @@ async function saveAvaliacaoDB(a){
 }
 async function deleteAvaliacaoDB(id){await sb.from('avaliacoes').delete().eq('id',id);}
 async function saveGymConfig(){const config={...(gymConfig||{}),cfgNotif,gymHorario,avalPin:AVAL_PIN,picagemPin:PICAGEM_PIN};await sb.from('gyms').update({config}).eq('id',GYM_ID);}
-async function saveGymPin(newPin){await sb.from('gyms').update({pin:newPin}).eq('id',GYM_ID);ADMIN_PIN=newPin;const saved=JSON.parse(sessionStorage.getItem('staffa_gym')||'{}');saved.pin=newPin;sessionStorage.setItem('staffa_gym',JSON.stringify(saved));const r=getRemembered();if(r&&r.id===GYM_ID)await rememberDevice(GYM_ID,newPin);}
-function logout(){if(!confirm('Terminar sessão? Este dispositivo vai voltar a pedir o PIN.'))return;sessionStorage.removeItem('staffa_gym');setRemembered(null);location.reload();}
+async function saveGymPin(newPin){await sb.from('gyms').update({pin:newPin}).eq('id',GYM_ID);ADMIN_PIN=newPin;const saved=JSON.parse(sessionStorage.getItem('staffa_gym')||'{}');saved.pin=newPin;sessionStorage.setItem('staffa_gym',JSON.stringify(saved));const r=getRemembered();if(r&&r.id===GYM_ID)await rememberDevice(GYM_ID,newPin);try{const a=JSON.parse(localStorage.getItem(ADMIN_REMEMBER_KEY)||'null');if(a&&a.id===GYM_ID){a.k=await pinHash(GYM_ID,newPin);a.ts=Date.now();localStorage.setItem(ADMIN_REMEMBER_KEY,JSON.stringify(a));}}catch(e){}}
+function logout(){if(!confirm('Terminar sessão? Este dispositivo vai voltar a pedir o PIN e o PIN de administrador.'))return;sessionStorage.removeItem('staffa_gym');setRemembered(null);try{localStorage.removeItem(ADMIN_REMEMBER_KEY);}catch(e){}location.reload();}
 function save(){}
 
 // ══════════════════════════════════════════════════
@@ -5000,7 +5023,7 @@ function toggleNavGroup(headerBtn){
 document.querySelectorAll('.sidebar-menu .nav-tab').forEach(function(b){
   b.addEventListener('click', function(){ if(window.innerWidth<=900) closeSidebar(); });
 });
-function checkPin(){const pin=document.getElementById('pin-input').value;if(pin===ADMIN_PIN){adminUnlocked=true;unlockAdminNav();closeModal('pin-modal');if(pendingAdminTab){const tab=pendingAdminTab;pendingAdminTab=null;pendingPage=null;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-admin').classList.add('active');renderAdmin();const tabBtn=[...document.querySelectorAll('.admin-tabs .admin-tab')].find(b=>b.getAttribute('onclick')?.includes("'"+tab+"'"));if(tabBtn)switchAdminTab(tab,tabBtn);const navBtn=document.getElementById('nav-ferias');if(navBtn)navBtn.classList.add('active');}else if(pendingPage){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));const onclickAttr=pendingPage.getAttribute('onclick')||'';const target=PIN_GATED_PAGES.find(p=>onclickAttr.includes("'"+p+"'"))||(onclickAttr.includes('openHyroxFiltered')?'hyrox':'admin');document.getElementById('page-'+target).classList.add('active');if(target==='admin')renderAdmin();if(target==='dashboard')renderDashboard();if(target==='hyrox')renderHyroxAdmin();if(target==='satisfacao')renderSatisfacaoAdmin();if(target==='games')renderGamesAdmin();if(target==='ergathlon')renderErgathlonAdmin();if(target==='staff')renderStaffCoachSelect();if(target==='avalstaff')renderAvalStaffSelect();pendingPage.classList.add('active');pendingPage=null;}}else{document.getElementById('pin-error').style.display='block';document.getElementById('pin-input').value='';document.getElementById('pin-input').focus();}}
+function checkPin(){const pin=document.getElementById('pin-input').value;if(pin===ADMIN_PIN){adminUnlocked=true;rememberAdminChoice(pin);unlockAdminNav();closeModal('pin-modal');if(pendingAdminTab){const tab=pendingAdminTab;pendingAdminTab=null;pendingPage=null;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-admin').classList.add('active');renderAdmin();const tabBtn=[...document.querySelectorAll('.admin-tabs .admin-tab')].find(b=>b.getAttribute('onclick')?.includes("'"+tab+"'"));if(tabBtn)switchAdminTab(tab,tabBtn);const navBtn=document.getElementById('nav-ferias');if(navBtn)navBtn.classList.add('active');}else if(pendingPage){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));const onclickAttr=pendingPage.getAttribute('onclick')||'';const target=PIN_GATED_PAGES.find(p=>onclickAttr.includes("'"+p+"'"))||(onclickAttr.includes('openHyroxFiltered')?'hyrox':'admin');document.getElementById('page-'+target).classList.add('active');if(target==='admin')renderAdmin();if(target==='dashboard')renderDashboard();if(target==='hyrox')renderHyroxAdmin();if(target==='satisfacao')renderSatisfacaoAdmin();if(target==='games')renderGamesAdmin();if(target==='ergathlon')renderErgathlonAdmin();if(target==='staff')renderStaffCoachSelect();if(target==='avalstaff')renderAvalStaffSelect();pendingPage.classList.add('active');pendingPage=null;}}else{document.getElementById('pin-error').style.display='block';document.getElementById('pin-input').value='';document.getElementById('pin-input').focus();}}
 
 // ══════════════════════════════════════════════════
 // EVENTOS
