@@ -27,6 +27,9 @@
 body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; min-height: -webkit-fill-available; }
 button, input, select, textarea { -webkit-appearance: none; appearance: none; font-family: inherit; }
 input[type="date"], input[type="time"], input[type="datetime-local"] { -webkit-appearance: none; }
+/* Caixas de marcar e botões de opção: manter o aspeto nativo (visível e com o visto) */
+input[type="checkbox"], input[type="radio"] { -webkit-appearance: auto; appearance: auto; }
+.form-group input[type="checkbox"], .form-group input[type="radio"] { width:auto; padding:0; background:none; border:none; }
 
 /* ── TOAST SYSTEM ── */
 #toast-container {
@@ -682,7 +685,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-12-A</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-12-B</div>
 </div>
 
 <!-- NETWORK STATUS -->
