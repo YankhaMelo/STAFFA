@@ -673,12 +673,16 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
         <input type="password" id="login-pin" placeholder="••••••••" style="letter-spacing:6px;font-size:1.4rem;text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:14px;width:100%;outline:none;font-family:'DM Mono',monospace;" onkeydown="if(event.key==='Enter')doLogin()">
       </div>
       <div class="login-error" id="login-pin-error">PIN incorreto. Tenta novamente.</div>
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:.8rem;color:var(--muted);margin:4px 0 6px;text-transform:none;letter-spacing:0">
+        <input type="checkbox" id="login-remember" checked style="width:17px;height:17px;accent-color:var(--accent)">
+        Manter sessão iniciada neste dispositivo
+      </label>
       <button class="btn-scan" onclick="doLogin()" style="margin-top:8px">Entrar</button>
       <button class="btn-secondary" onclick="backToGymSelect()" style="margin-top:8px">← Voltar</button>
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 02-12-C</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-12-A</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -2115,10 +2119,40 @@ class SBQ {
   }
 }
 
+// ── Sessão lembrada neste dispositivo (localStorage) ──
+// Guarda só o ginásio e uma impressão (hash) do PIN usado, nunca o PIN em si.
+// Se o PIN for mudado, os dispositivos lembrados voltam a pedir o PIN. Expira após 90 dias sem uso.
+const REMEMBER_KEY='staffa_remember';
+const REMEMBER_DAYS=90;
+async function pinHash(gymId,pin){
+  const txt=gymId+':'+pin;
+  try{if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}}catch(e){}
+  let h=0;for(let i=0;i<txt.length;i++){h=((h<<5)-h+txt.charCodeAt(i))|0;}return 'f'+(h>>>0).toString(16);
+}
+function getRemembered(){try{return JSON.parse(localStorage.getItem(REMEMBER_KEY)||'null');}catch(e){return null;}}
+function setRemembered(obj){try{if(obj)localStorage.setItem(REMEMBER_KEY,JSON.stringify(obj));else localStorage.removeItem(REMEMBER_KEY);}catch(e){}}
+async function rememberDevice(gymId,pin){setRemembered({id:gymId,k:await pinHash(gymId,pin),ts:Date.now()});}
+async function tryRememberedLogin(){
+  const r=getRemembered();
+  if(!r||!r.id||!r.k)return false;
+  if(Date.now()-(r.ts||0)>REMEMBER_DAYS*86400000){setRemembered(null);return false;}
+  try{
+    const {data,error}=await sb.from('gyms').select('*').eq('id',r.id).single();
+    if(error||!data){return false;}
+    let picPin=null;try{const c=typeof data.config==='string'?JSON.parse(data.config):data.config;picPin=c&&c.picagemPin?c.picagemPin:null;}catch(e){}
+    const ok=(data.pin&&r.k===await pinHash(data.id,data.pin))||(picPin&&r.k===await pinHash(data.id,picPin));
+    if(!ok){setRemembered(null);return false;}
+    setRemembered({...r,ts:Date.now()});
+    await loginWithGym(data);
+    return true;
+  }catch(e){return false;}
+}
+
 async function initApp() {
   sb = { from(table){return new SBQ(SUPABASE_URL+'/rest/v1/'+table,SUPABASE_ANON);} };
   const savedGym = sessionStorage.getItem('staffa_gym');
   if (savedGym) { await loginWithGym(JSON.parse(savedGym)); return; }
+  if (await tryRememberedLogin()) return;
   await loadGyms();
 }
 
@@ -2165,6 +2199,8 @@ async function doLogin() {
     if(error)throw error;
     let picPin=null;try{const c=typeof data.config==='string'?JSON.parse(data.config):data.config;picPin=c&&c.picagemPin?c.picagemPin:null;}catch(e){}
     if(pin!==data.pin&&!(picPin&&pin===picPin)){loadingEl.style.display='none';errorEl.style.display='block';document.getElementById('login-pin').value='';document.getElementById('login-pin').focus();return;}
+    const rememberEl=document.getElementById('login-remember');
+    if(rememberEl&&rememberEl.checked)await rememberDevice(data.id,pin);else setRemembered(null);
     await loginWithGym(data);
   } catch(e){loadingEl.style.display='none';errorEl.textContent='Erro de ligação. Tenta novamente.';errorEl.style.display='block';}
 }
@@ -2301,8 +2337,8 @@ async function saveAvaliacaoDB(a){
 }
 async function deleteAvaliacaoDB(id){await sb.from('avaliacoes').delete().eq('id',id);}
 async function saveGymConfig(){const config={...(gymConfig||{}),cfgNotif,gymHorario,avalPin:AVAL_PIN,picagemPin:PICAGEM_PIN};await sb.from('gyms').update({config}).eq('id',GYM_ID);}
-async function saveGymPin(newPin){await sb.from('gyms').update({pin:newPin}).eq('id',GYM_ID);ADMIN_PIN=newPin;const saved=JSON.parse(sessionStorage.getItem('staffa_gym')||'{}');saved.pin=newPin;sessionStorage.setItem('staffa_gym',JSON.stringify(saved));}
-function logout(){if(!confirm('Terminar sessão?'))return;sessionStorage.removeItem('staffa_gym');location.reload();}
+async function saveGymPin(newPin){await sb.from('gyms').update({pin:newPin}).eq('id',GYM_ID);ADMIN_PIN=newPin;const saved=JSON.parse(sessionStorage.getItem('staffa_gym')||'{}');saved.pin=newPin;sessionStorage.setItem('staffa_gym',JSON.stringify(saved));const r=getRemembered();if(r&&r.id===GYM_ID)await rememberDevice(GYM_ID,newPin);}
+function logout(){if(!confirm('Terminar sessão? Este dispositivo vai voltar a pedir o PIN.'))return;sessionStorage.removeItem('staffa_gym');setRemembered(null);location.reload();}
 function save(){}
 
 // ══════════════════════════════════════════════════
