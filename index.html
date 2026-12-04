@@ -652,6 +652,60 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
   .admin-header { flex-wrap:wrap; gap:10px; }
   .modal-overlay { overscroll-behavior:contain; }
 }
+/* ═══ CRM & KPIs ═══ */
+.crm-banner { background:rgba(255,59,59,.1); border:1px solid rgba(255,59,59,.35); color:#ffb4b4; border-radius:var(--radius); padding:14px 16px; font-size:.86rem; margin-bottom:20px; line-height:1.5; }
+.crm-hoje { background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--warning); border-radius:var(--radius); padding:14px 16px; margin-bottom:22px; }
+.crm-hoje-vazio { color:#888; font-size:.86rem; }
+.crm-hoje-titulo { font-weight:800; font-size:.9rem; margin-bottom:10px; display:flex; gap:8px; align-items:center; }
+.crm-hoje-lista { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+.crm-hoje-item { flex:0 0 auto; text-align:left; background:var(--surface2); border:1px solid var(--border); border-radius:9px; padding:9px 12px; color:var(--text); cursor:pointer; display:flex; flex-direction:column; gap:3px; min-width:170px; font-family:inherit; }
+.crm-hoje-item:hover { border-color:#444; }
+.crm-hoje-nome { font-weight:700; font-size:.88rem; }
+.crm-hoje-meta { font-size:.72rem; color:#999; }
+.crm-hoje-mais { align-self:center; color:#888; font-size:.8rem; padding:0 8px; white-space:nowrap; }
+.crm-tab-ct { display:inline-block; min-width:20px; padding:1px 6px; margin-left:4px; border-radius:10px; background:var(--surface2); border:1px solid var(--border); font-size:.7rem; font-family:'DM Mono',monospace; color:#aaa; }
+.admin-tab.active .crm-tab-ct { color:var(--accent); border-color:rgba(255,214,0,.35); }
+.crm-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+.crm-search { flex:1; min-width:200px; padding:10px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:.92rem; outline:none; font-family:inherit; }
+.crm-search:focus { border-color:#444; }
+.crm-filtros { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; }
+.crm-chip-ct { opacity:.65; font-size:.72rem; margin-left:3px; }
+.crm-lista { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; }
+.crm-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:14px 16px; cursor:pointer; display:flex; flex-direction:column; gap:6px; transition:border-color .15s; min-width:0; }
+.crm-card:hover { border-color:#444; }
+.crm-card-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.crm-card-nome { font-weight:800; font-size:.98rem; overflow-wrap:anywhere; }
+.crm-card-top .badge { white-space:nowrap; flex-shrink:0; }
+.crm-card-meta { font-size:.76rem; color:#999; overflow-wrap:anywhere; }
+.crm-card-ult { font-size:.76rem; color:#bbb; background:var(--surface2); border-radius:6px; padding:6px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.crm-card-acoes { display:flex; align-items:center; gap:6px; margin-top:4px; min-height:30px; }
+.crm-fu { font-size:.74rem; font-family:'DM Mono',monospace; color:#888; }
+.crm-fu.hoje { color:var(--warning); }
+.crm-fu.atrasado { color:var(--danger); }
+.crm-btn-mini { font-size:.74rem; font-weight:700; padding:6px 10px; border-radius:7px; background:var(--surface2); border:1px solid var(--border); color:var(--text); text-decoration:none; font-family:inherit; }
+.crm-btn-mini:hover { border-color:var(--accent); color:var(--accent); }
+.crm-vazio { color:#888; font-size:.9rem; padding:30px; text-align:center; border:1px dashed var(--border); border-radius:var(--radius); grid-column:1/-1; }
+.crm-modal { max-width:640px; }
+.crm-form { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+.crm-span2 { grid-column:1/-1; }
+.crm-form textarea { width:100%; padding:11px 14px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:inherit; font-size:.92rem; outline:none; resize:vertical; }
+.crm-hist-item { border-left:2px solid var(--border); padding:2px 0 12px 12px; font-size:.84rem; }
+.crm-hist-data { font-family:'DM Mono',monospace; font-size:.7rem; color:#888; margin-bottom:2px; }
+.crm-hist-vazio { color:#888; font-size:.84rem; }
+.kpi-nota { font-size:.78rem; color:#888; margin:-6px 0 16px; line-height:1.5; }
+.kpi-table td, .kpi-table th { white-space:nowrap; }
+.kpi-table td.num, .kpi-table th.num { text-align:right; font-family:'DM Mono',monospace; }
+.kpi-table td input { width:78px; padding:6px 8px; background:var(--surface2); border:1px solid var(--border); border-radius:6px; color:var(--text); font-family:'DM Mono',monospace; text-align:right; outline:none; }
+.kpi-table td input:focus { border-color:var(--accent); }
+.kpi-table tr.kpi-atual td { background:rgba(255,214,0,.05); }
+.kpi-bar { display:inline-block; vertical-align:middle; width:60px; height:6px; background:var(--surface2); border-radius:3px; overflow:hidden; margin-right:8px; }
+.kpi-bar > span { display:block; height:100%; background:var(--accent); }
+.stat-sub { font-size:.72rem; color:#888; margin-top:6px; }
+@media (max-width:600px) {
+  .crm-form { grid-template-columns:1fr; }
+  .crm-lista { grid-template-columns:1fr; }
+  .crm-modal { padding:24px 18px; }
+}
 </style>
 </head>
 <body>
@@ -685,7 +739,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-12-C</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 03-12-E</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -729,6 +783,14 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <button class="nav-group-header" onclick="toggleNavGroup(this)"><span class="nav-group-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="nav-group-header-label">Eventos</span><span class="nav-group-arrow">▾</span></button>
       <div class="nav-submenu">
         <button class="nav-tab nav-subitem" onclick="showPage('eventos',this)">Calendário de Eventos</button>
+      </div>
+    </div>
+
+    <div class="nav-group" id="group-comercial" style="display:none">
+      <button class="nav-group-header" onclick="toggleNavGroup(this)"><span class="nav-group-icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="nav-group-header-label">KPIs</span><span class="nav-group-arrow">▾</span></button>
+      <div class="nav-submenu">
+        <button class="nav-tab nav-subitem admin-only" id="nav-crm" onclick="showPage('crm',this)">CRM</button>
+        <button class="nav-tab nav-subitem admin-only" id="nav-kpis" onclick="showPage('kpis',this)">KPIs</button>
       </div>
     </div>
 
@@ -1041,6 +1103,59 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
   </div>
   <div class="section-title">🏆 Ranking de Horas — Mês Atual</div>
   <div id="ranking-list"></div>
+</div>
+
+<!-- CRM -->
+<div class="page" id="page-crm">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:900;text-transform:uppercase">CRM</h1>
+      <p style="color:#888;font-size:.88rem;margin-top:4px">Leads, experiências, reativações e acompanhamento de novos clientes</p>
+    </div>
+    <button class="btn-add" onclick="openCRMNovo()">+ Novo contacto</button>
+  </div>
+  <div id="crm-banner" class="crm-banner" style="display:none">⚠️ As tabelas do CRM ainda não existem no Supabase. Corra uma vez o ficheiro <b>staffa-crm-tabelas.sql</b> no SQL Editor do Supabase e recarregue a página.</div>
+  <div id="crm-hoje" class="crm-hoje"></div>
+  <div class="admin-tabs" id="crm-tabs" style="margin-bottom:16px">
+    <button class="admin-tab active" data-lista="leads" onclick="crmSetLista('leads')">🎯 Leads e experiências <span class="crm-tab-ct" id="crm-count-leads">0</span></button>
+    <button class="admin-tab" data-lista="instagram" onclick="crmSetLista('instagram')">📸 Instagram <span class="crm-tab-ct" id="crm-count-instagram">0</span></button>
+    <button class="admin-tab" data-lista="inativos" onclick="crmSetLista('inativos')">🔁 Faltosos e inativos <span class="crm-tab-ct" id="crm-count-inativos">0</span></button>
+    <button class="admin-tab" data-lista="novos" onclick="crmSetLista('novos')">🌱 Novos clientes <span class="crm-tab-ct" id="crm-count-novos">0</span></button>
+  </div>
+  <div class="crm-toolbar">
+    <input id="crm-search" class="crm-search" type="search" placeholder="Pesquisar nome, telemóvel, Instagram, notas…" oninput="crmPesquisa=this.value;renderCRMLista()">
+  </div>
+  <div id="crm-filtros" class="crm-filtros"></div>
+  <div id="crm-lista" class="crm-lista"></div>
+</div>
+
+<!-- KPIs COMERCIAIS -->
+<div class="page" id="page-kpis">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:900;text-transform:uppercase">KPIs</h1>
+      <p style="color:#888;font-size:.88rem;margin-top:4px">Funil semanal, retenção e follow-up da equipa, calculados a partir do CRM</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <label for="kpi-mes" style="font-size:.75rem;color:#888;font-family:'DM Mono',monospace;text-transform:uppercase">Mês</label>
+      <input type="month" id="kpi-mes" onchange="renderKPIs()" style="padding:9px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Mono',monospace;outline:none;">
+    </div>
+  </div>
+  <div id="kpi-banner" class="crm-banner" style="display:none">⚠️ As tabelas do CRM ainda não existem no Supabase. Corra uma vez o ficheiro <b>staffa-crm-tabelas.sql</b> no SQL Editor do Supabase e recarregue a página.</div>
+
+  <div class="section-title" style="margin-top:8px">Funil semanal</div>
+  <div class="kpi-nota">Leads = contactos novos na lista de Leads + contactos do Instagram que responderam. Prospetos = experiências marcadas para essa semana. Convertidos = inscrições na semana. % de conversão = convertidos ÷ prospetos.</div>
+  <div class="stats-row" id="kpi-funil-cards" style="margin-bottom:18px"></div>
+  <div class="table-wrap"><table class="kpi-table"><thead><tr><th>Semana</th><th class="num">Leads</th><th class="num">Prospetos</th><th class="num">Convertidos</th><th>% Conversão</th><th class="num">Vendas €</th><th class="num">Msgs Instagram</th></tr></thead><tbody id="kpi-funil-body"></tbody></table></div>
+
+  <div class="section-title">Retenção</div>
+  <div class="kpi-nota">Ativos, cancelamentos e congelamentos são preenchidos à mão (números do Regibox no início do mês). Novos e reativados vêm do CRM. Churn = cancelamentos ÷ ativos.</div>
+  <div class="stats-row" id="kpi-ret-cards" style="margin-bottom:18px"></div>
+  <div class="table-wrap"><table class="kpi-table"><thead><tr><th>Mês</th><th class="num">Ativos</th><th class="num">Novos</th><th class="num">Reativados</th><th class="num">Cancelamentos</th><th class="num">Congelamentos</th><th class="num">Churn</th><th class="num">Saldo</th></tr></thead><tbody id="kpi-ret-body"></tbody></table></div>
+
+  <div class="section-title" id="kpi-pessoas-titulo">Follow-up por pessoa</div>
+  <div class="kpi-nota">Contactos feitos = contactos registados na ficha (WhatsApp, telefone…). Conversões = inscrições e reativações do mês. Em atraso = follow-ups por fazer até hoje.</div>
+  <div class="table-wrap"><table class="kpi-table"><thead><tr><th>Pessoa</th><th class="num">Contactos feitos</th><th class="num">Contactos novos</th><th class="num">Experiências</th><th class="num">Conversões</th><th class="num">Taxa</th><th class="num">Em atraso</th></tr></thead><tbody id="kpi-pessoas-body"></tbody></table></div>
 </div>
 
 <!-- HYROX -->
@@ -1985,6 +2100,45 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
 </div>
 
 <!-- MODAL: PIN -->
+<!-- CRM: FICHA DE CONTACTO -->
+<div class="modal-overlay" id="crm-modal">
+  <div class="modal modal-wide crm-modal">
+    <button class="modal-close" onclick="closeModal('crm-modal')">✕</button>
+    <h2 id="crm-modal-titulo">Novo contacto</h2>
+    <p id="crm-modal-sub" style="margin-bottom:18px"></p>
+    <div class="crm-form">
+      <div class="form-group"><label for="crm-f-lista">Lista</label><select id="crm-f-lista" onchange="crmOnListaChange()"></select></div>
+      <div class="form-group"><label for="crm-f-estado">Estado</label><select id="crm-f-estado" onchange="crmOnEstadoChange()"></select></div>
+      <div class="form-group crm-span2"><label for="crm-f-nome">Nome *</label><input id="crm-f-nome" type="text" placeholder="Nome e apelido" autocomplete="off"></div>
+      <div class="form-group"><label for="crm-f-telefone">Telemóvel</label><input id="crm-f-telefone" type="tel" inputmode="tel" placeholder="912 345 678" autocomplete="off"></div>
+      <div class="form-group"><label for="crm-f-instagram">Instagram</label><input id="crm-f-instagram" type="text" placeholder="@utilizador" autocomplete="off" autocapitalize="off"></div>
+      <div class="form-group"><label for="crm-f-email">Email</label><input id="crm-f-email" type="email" autocomplete="off"></div>
+      <div class="form-group"><label for="crm-f-origem" id="crm-f-origem-label">Origem</label><select id="crm-f-origem"></select></div>
+      <div class="form-group"><label for="crm-f-resp">Responsável</label><select id="crm-f-resp"></select></div>
+      <div class="form-group"><label for="crm-f-followup">Próximo follow-up</label><input id="crm-f-followup" type="date"></div>
+      <div class="form-group" id="crm-f-exp-wrap"><label for="crm-f-exp">Data da experiência</label><input id="crm-f-exp" type="date"></div>
+      <div class="form-group" id="crm-f-conv-wrap"><label for="crm-f-conv" id="crm-f-conv-label">Data de inscrição</label><input id="crm-f-conv" type="date"></div>
+      <div class="form-group" id="crm-f-valor-wrap"><label for="crm-f-valor">Mensalidade (€)</label><input id="crm-f-valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 59.90"></div>
+      <div class="form-group crm-span2"><label for="crm-f-notas">Notas</label><textarea id="crm-f-notas" rows="3"></textarea></div>
+    </div>
+    <button class="btn-scan" onclick="saveCRMFicha()">Guardar</button>
+
+    <div id="crm-registo-wrap">
+      <div class="section-title" style="margin:26px 0 12px">Registar contacto</div>
+      <div class="crm-form">
+        <div class="form-group"><label for="crm-i-canal">Canal</label><select id="crm-i-canal"></select></div>
+        <div class="form-group"><label for="crm-i-estado">Novo estado</label><select id="crm-i-estado"></select></div>
+        <div class="form-group crm-span2"><label for="crm-i-nota">O que aconteceu</label><input id="crm-i-nota" type="text" placeholder="Ex.: Respondeu, vem experimentar no sábado" autocomplete="off"></div>
+        <div class="form-group"><label for="crm-i-followup">Próximo follow-up</label><input id="crm-i-followup" type="date"></div>
+        <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn-add" style="width:100%" onclick="addCRMInteracao()">+ Registar</button></div>
+      </div>
+      <div class="section-title" style="margin:18px 0 12px">Histórico</div>
+      <div id="crm-historico"></div>
+      <button class="btn-secondary" onclick="deleteCRMContacto()" style="margin-top:18px;color:var(--danger);border-color:rgba(255,59,59,.3)">Apagar contacto</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="pin-modal">
   <div class="modal" style="max-width:340px">
     <h2 style="margin-bottom:8px">🔒 Área Restrita</h2>
@@ -2271,6 +2425,7 @@ async function loadAllData() {
     eventos=(eventosRes.data||[]).map(e=>({id:e.id,nome:e.nome,data:e.data,inicio:e.inicio,fim:e.fim,receita:e.receita,despesas:e.despesas,local:e.local||null,inscritos:e.inscritos||null,patrocinadores:e.patrocinadores||null,sessoes:e.sessoes||[],checklist:e.checklist||[]}));
     evPresencas=(evPresRes.data||[]).map(p=>({id:p.id,eventoId:p.evento_id,coachId:p.coach_id,entrada:p.entrada,saida:p.saida}));
     avaliacoes=(avalsRes.data||[]).map(a=>({id:a.id,coachId:a.coach_id,avaliador:a.avaliador,tipoAula:a.tipo_aula,nAlunos:a.n_alunos,trainee:a.trainee,feedbackDt:a.feedback_dt,data:a.created_at,score:a.score,sections:a.sections}));
+    await loadCRM();
   } catch(e){console.error('Erro ao carregar dados:',e);showNetStatus('offline','⚠️ Erro ao carregar dados');}
 }
 
@@ -4970,8 +5125,8 @@ async function clearData(){if(!confirm('⚠️ Apagar TODOS os dados? Irreversí
 // ══════════════════════════════════════════════════
 let pendingAdminTab=null;
 let pendingHyroxFilter=null;
-const PIN_GATED_PAGES=['admin','dashboard','hyrox','satisfacao','games','ergathlon','staff','avalstaff'];
-function showPage(page,btn){if(PIN_GATED_PAGES.includes(page)&&!adminUnlocked){pendingPage=btn;document.getElementById('pin-input').value='';document.getElementById('pin-error').style.display='none';document.getElementById('pin-modal').classList.add('open');setTimeout(()=>document.getElementById('pin-input').focus(),100);return;}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');btn.classList.add('active');document.querySelectorAll('.nav-group').forEach(g=>g.classList.remove('has-active'));var _navGroup=btn.closest('.nav-group');if(_navGroup){_navGroup.classList.add('has-active');_navGroup.classList.add('open');}if(page==='admin')renderAdmin();if(page==='dashboard')renderDashboard();if(page==='eventos')renderEventos();if(page==='limpezas'){document.getElementById('limpeza-date').value=todayStr();renderLimpezas();}if(page==='substituicoes')renderSubstituicoes();if(page==='hyrox')renderHyroxAdmin();if(page==='satisfacao')renderSatisfacaoAdmin();if(page==='games')renderGamesAdmin();if(page==='ergathlon')renderErgathlonAdmin();if(page==='staff')renderStaffCoachSelect();if(page==='avalstaff')renderAvalStaffSelect();}
+const PIN_GATED_PAGES=['admin','dashboard','hyrox','satisfacao','games','ergathlon','staff','avalstaff','crm','kpis'];
+function showPage(page,btn){if(PIN_GATED_PAGES.includes(page)&&!adminUnlocked){pendingPage=btn;document.getElementById('pin-input').value='';document.getElementById('pin-error').style.display='none';document.getElementById('pin-modal').classList.add('open');setTimeout(()=>document.getElementById('pin-input').focus(),100);return;}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');btn.classList.add('active');document.querySelectorAll('.nav-group').forEach(g=>g.classList.remove('has-active'));var _navGroup=btn.closest('.nav-group');if(_navGroup){_navGroup.classList.add('has-active');_navGroup.classList.add('open');}if(page==='admin')renderAdmin();if(page==='dashboard')renderDashboard();if(page==='eventos')renderEventos();if(page==='limpezas'){document.getElementById('limpeza-date').value=todayStr();renderLimpezas();}if(page==='substituicoes')renderSubstituicoes();if(page==='hyrox')renderHyroxAdmin();if(page==='satisfacao')renderSatisfacaoAdmin();if(page==='games')renderGamesAdmin();if(page==='ergathlon')renderErgathlonAdmin();if(page==='staff')renderStaffCoachSelect();if(page==='avalstaff')renderAvalStaffSelect();if(page==='crm')renderCRM();if(page==='kpis')renderKPIs();}
 
 function openHyroxFiltered(filterVal,btn){
   showPage('hyrox',btn);
@@ -5002,7 +5157,7 @@ function goAdminTab(tab,sidebarBtn){
   if(tabBtn)switchAdminTab(tab,tabBtn);
 }
 
-function unlockAdminNav(){document.getElementById('group-performance').style.display='block';document.getElementById('group-scorecards').style.display='block';document.getElementById('nav-dashboard').style.display='';document.getElementById('nav-admin').style.display='';document.getElementById('nav-ferias').style.display='';document.getElementById('nav-games').style.display='';document.getElementById('nav-ergathlon').style.display='';document.getElementById('nav-pft').style.display='';document.getElementById('nav-conditioning').style.display='';document.getElementById('nav-satisfacao').style.display='';document.getElementById('nav-staff').style.display='';document.getElementById('nav-avalstaff').style.display='';document.getElementById('nav-admin-lock').style.display='none';if(pendingHyroxFilter){const fv=pendingHyroxFilter;pendingHyroxFilter=null;setTimeout(()=>{const filterBtn=[...document.querySelectorAll('#hyrox-filter-wrap .coach-filter-btn')].find(b=>b.getAttribute('onclick')?.includes("'"+fv+"'"));if(filterBtn)setHyroxFilter(fv,filterBtn);},50);}}
+function unlockAdminNav(){document.getElementById('group-comercial').style.display='block';document.getElementById('group-performance').style.display='block';document.getElementById('group-scorecards').style.display='block';document.getElementById('nav-dashboard').style.display='';document.getElementById('nav-admin').style.display='';document.getElementById('nav-ferias').style.display='';document.getElementById('nav-games').style.display='';document.getElementById('nav-ergathlon').style.display='';document.getElementById('nav-pft').style.display='';document.getElementById('nav-conditioning').style.display='';document.getElementById('nav-satisfacao').style.display='';document.getElementById('nav-staff').style.display='';document.getElementById('nav-avalstaff').style.display='';document.getElementById('nav-admin-lock').style.display='none';if(pendingHyroxFilter){const fv=pendingHyroxFilter;pendingHyroxFilter=null;setTimeout(()=>{const filterBtn=[...document.querySelectorAll('#hyrox-filter-wrap .coach-filter-btn')].find(b=>b.getAttribute('onclick')?.includes("'"+fv+"'"));if(filterBtn)setHyroxFilter(fv,filterBtn);},50);}}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
 
@@ -5694,6 +5849,368 @@ function exportLimpezasPDF(){
 window.addEventListener('load', function() {
   initApp();
 });
+
+// ══════════════════════════════════════════════════
+// CRM & KPIs COMERCIAIS
+// Tabelas Supabase: crm_contactos, crm_interacoes, crm_retencao (ver staffa-crm-tabelas.sql)
+// ══════════════════════════════════════════════════
+// Cada lista tem os seus estados: [id, nome, cor do badge]
+const CRM_LISTAS={
+  leads:{nome:'Leads e experiências',icon:'🎯',estados:[['novo','Novo','info'],['contactado','Contactado','out'],['exp_marcada','Experiência marcada','in'],['exp_feita','Experiência feita','warning'],['inscrito','Inscrito','success'],['perdido','Perdido','danger']]},
+  instagram:{nome:'Instagram',icon:'📸',estados:[['enviada','Mensagem enviada','out'],['vista','Vista','info'],['sem_resposta','Sem resposta','out'],['respondeu','Respondeu','warning'],['exp_marcada','Experiência marcada','in'],['inscrito','Inscrito','success'],['nao_contactar','Não contactar','danger']]},
+  inativos:{nome:'Faltosos e inativos',icon:'🔁',estados:[['por_contactar','Por contactar','warning'],['contactado','Contactado','info'],['vai_voltar','Vai voltar','in'],['reativado','Reativado','success'],['nao_volta','Não volta','danger']]},
+  novos:{nome:'Novos clientes',icon:'🌱',estados:[['acompanhar','A acompanhar','info'],['contactado','Contactado','out'],['em_risco','Em risco','danger'],['satisfeito','Satisfeito','success']]}
+};
+const CRM_FINAIS={leads:['inscrito','perdido'],instagram:['inscrito','nao_contactar'],inativos:['reativado','nao_volta'],novos:['satisfeito']};
+const CRM_CONVERSAO={leads:'inscrito',instagram:'inscrito',inativos:'reativado'};
+const CRM_IG_RESPONDEU=['respondeu','exp_marcada','inscrito'];
+const CRM_ORIGENS=['Instagram','Facebook','Recomendação','Passagem na rua','Site / Google','Evento','Outro'];
+const CRM_SITUACOES=['Faltoso','Inativo','Cancelou','Congelou'];
+const CRM_CANAIS=['WhatsApp','Telefone','Instagram','Presencial','Email','SMS'];
+const CRM_CANAL_AUTO='Atualização';
+let crmContactos=[],crmInteracoes=[],crmRetencao=[],crmTablesOk=true;
+let crmLista='leads',crmFiltroEstado='',crmPesquisa='',crmEditId=null;
+
+// ── Datas (sempre na hora local, nunca em UTC) ──
+function crmDataStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function crmHoje(){return crmDataStr(new Date());}
+function crmAddDias(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return crmDataStr(d);}
+function crmDataLocal(iso){if(!iso)return '';const d=new Date(iso);return isNaN(d)?'':crmDataStr(d);}
+const CRM_MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function crmFmtData(ds){if(!ds)return '';const d=new Date(ds+'T12:00:00');return d.getDate()+' '+CRM_MESES[d.getMonth()];}
+function crmSemanaInicio(ds){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return crmDataStr(d);}
+function crmFmtEuro(v){return (v||0).toFixed(2).replace('.',',')+' €';}
+function crmFmtPct(v){return v==null?'—':v.toFixed(1).replace('.',',')+'%';}
+function crmNomeMes(mes){const s=new Date(mes+'-15T12:00:00').toLocaleDateString('pt-PT',{month:'long',year:'numeric'});return s.charAt(0).toUpperCase()+s.slice(1);}
+
+// ── Utilitários ──
+function crmEstadoInfo(lista,estado){const e=((CRM_LISTAS[lista]||{}).estados||[]).find(x=>x[0]===estado);return e?{id:e[0],nome:e[1],cor:e[2]}:{id:estado,nome:estado||'—',cor:'out'};}
+function crmNomeResp(id){const c=coaches.find(c=>c.id===id);return c?c.name:'';}
+function crmIsFinal(c){return (CRM_FINAIS[c.lista]||[]).includes(c.estado);}
+function crmTelLimpo(t){let d=String(t||'').replace(/[^\d+]/g,'');if(!d)return '';if(d.startsWith('+'))return d.slice(1);if(d.startsWith('00'))return d.slice(2);if(d.length===9)return '351'+d;return d;}
+function crmFillSelect(id,opts,val){document.getElementById(id).innerHTML=opts.map(([v,t])=>`<option value="${escHtml(v)}"${v===val?' selected':''}>${escHtml(t)}</option>`).join('');}
+function crmGetResp(){try{return localStorage.getItem('staffa_crm_resp')||'';}catch(e){return '';}}
+function crmSetResp(v){try{localStorage.setItem('staffa_crm_resp',v||'');}catch(e){}}
+
+// ── Carregar / guardar ──
+async function loadCRM(){
+  try{
+    const [c,i,r]=await Promise.all([
+      sb.from('crm_contactos').select('*').eq('gym_id',GYM_ID),
+      sb.from('crm_interacoes').select('*').eq('gym_id',GYM_ID),
+      sb.from('crm_retencao').select('*').eq('gym_id',GYM_ID)
+    ]);
+    if(c.error){crmTablesOk=false;return;}
+    crmTablesOk=true;
+    crmContactos=(c.data||[]).map(x=>({id:x.id,lista:x.lista,nome:x.nome,telefone:x.telefone||'',email:x.email||'',instagram:x.instagram||'',origem:x.origem||'',estado:x.estado,responsavel:x.responsavel||'',dataExperiencia:x.data_experiencia||'',dataConversao:x.data_conversao||'',valor:x.valor!=null?parseFloat(x.valor):null,proximoFollowup:x.proximo_followup||'',notas:x.notas||'',contactoOrigemId:x.contacto_origem_id||null,createdAt:x.created_at,updatedAt:x.updated_at}));
+    crmInteracoes=(i.data||[]).map(x=>({id:x.id,contactoId:x.contacto_id,data:x.data,canal:x.canal||'',nota:x.nota||'',responsavel:x.responsavel||'',estadoNovo:x.estado_novo||''}));
+    crmRetencao=(r.data||[]).map(x=>({mes:x.mes,ativos:x.ativos,cancelamentos:x.cancelamentos,congelamentos:x.congelamentos,notas:x.notas||''}));
+    // Atualizar o ecrã aberto (sem interromper quem está a escrever)
+    const crmPage=document.getElementById('page-crm'),kpiPage=document.getElementById('page-kpis');
+    if(crmPage&&crmPage.classList.contains('active')&&!document.getElementById('crm-modal').classList.contains('open'))renderCRM();
+    if(kpiPage&&kpiPage.classList.contains('active')&&!kpiPage.contains(document.activeElement))renderKPIs();
+  }catch(e){console.error('Erro ao carregar CRM:',e);}
+}
+function crmRow(c){return{id:c.id,gym_id:GYM_ID,lista:c.lista,nome:c.nome,telefone:c.telefone||null,email:c.email||null,instagram:c.instagram||null,origem:c.origem||null,estado:c.estado,responsavel:c.responsavel||null,data_experiencia:c.dataExperiencia||null,data_conversao:c.dataConversao||null,valor:(c.valor!=null&&!isNaN(c.valor))?c.valor:null,proximo_followup:c.proximoFollowup||null,notas:c.notas||null,contacto_origem_id:c.contactoOrigemId||null,updated_at:new Date().toISOString()};}
+async function crmSave(c,isNew){
+  if(!crmTablesOk){showToast('⚠️','CRM sem tabelas','Corra primeiro o SQL do CRM no Supabase.','warn');return false;}
+  const row=crmRow(c);if(isNew)row.created_at=c.createdAt;
+  const res=isNew?await sb.from('crm_contactos').insert(row):await sb.from('crm_contactos').update(row).eq('id',c.id);
+  if(res.error){showToast('⚠️','Erro ao guardar',res.error.message||'Tente de novo.','warn');return false;}
+  return true;
+}
+async function crmSaveInteracao(it){
+  const res=await sb.from('crm_interacoes').insert({id:it.id,gym_id:GYM_ID,contacto_id:it.contactoId,data:it.data,canal:it.canal||null,nota:it.nota||null,responsavel:it.responsavel||null,estado_novo:it.estadoNovo||null});
+  if(res.error){showToast('⚠️','Erro ao registar contacto',res.error.message||'Tente de novo.','warn');return false;}
+  crmInteracoes.push(it);return true;
+}
+
+// ── Regras de estado ──
+function crmAplicarEstado(c,novo){
+  if(novo===CRM_CONVERSAO[c.lista]&&!c.dataConversao)c.dataConversao=crmHoje();
+  if(novo==='exp_feita'&&!c.dataExperiencia)c.dataExperiencia=crmHoje();
+  if((CRM_FINAIS[c.lista]||[]).includes(novo))c.proximoFollowup='';
+  c.estado=novo;
+}
+function crmFollowupDefault(lista,estado){
+  if((CRM_FINAIS[lista]||[]).includes(estado))return '';
+  if(lista==='instagram')return crmAddDias(crmHoje(),3);
+  if(lista==='novos')return crmAddDias(crmHoje(),7);
+  return crmHoje();
+}
+// Quando uma lead/Instagram se inscreve, entra automaticamente em "Novos clientes"
+async function crmCriarNovoCliente(c){
+  if(!['leads','instagram'].includes(c.lista)||c.estado!=='inscrito')return;
+  if(crmContactos.some(x=>x.lista==='novos'&&x.contactoOrigemId===c.id))return;
+  const conv=c.dataConversao||crmHoje();
+  const n={id:crypto.randomUUID(),lista:'novos',nome:c.nome,telefone:c.telefone,email:c.email,instagram:c.instagram,origem:c.origem,estado:'acompanhar',responsavel:c.responsavel,dataExperiencia:'',dataConversao:conv,valor:null,proximoFollowup:crmAddDias(conv,7),notas:'Inscreveu-se a '+crmFmtData(conv)+'. Acompanhar o primeiro mês.',contactoOrigemId:c.id,createdAt:new Date().toISOString()};
+  if(await crmSave(n,true)){crmContactos.push(n);showToast('🌱','Novo cliente',c.nome+' passou para Novos clientes, com follow-up daqui a 7 dias.','success');}
+}
+
+// ── Página CRM ──
+function crmSetLista(l){crmLista=l;crmFiltroEstado='';renderCRM();}
+function crmSetFiltro(f){crmFiltroEstado=f;renderCRMFiltros();renderCRMLista();}
+function renderCRM(){
+  document.getElementById('crm-banner').style.display=crmTablesOk?'none':'block';
+  Object.keys(CRM_LISTAS).forEach(k=>{const el=document.getElementById('crm-count-'+k);if(el)el.textContent=crmContactos.filter(c=>c.lista===k&&!crmIsFinal(c)).length;});
+  document.querySelectorAll('#crm-tabs .admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.lista===crmLista));
+  renderCRMHoje();renderCRMFiltros();renderCRMLista();
+}
+function renderCRMHoje(){
+  const hoje=crmHoje();const el=document.getElementById('crm-hoje');
+  const due=crmContactos.filter(c=>c.proximoFollowup&&c.proximoFollowup<=hoje&&!crmIsFinal(c)).sort((a,b)=>a.proximoFollowup.localeCompare(b.proximoFollowup));
+  if(!due.length){el.innerHTML='<div class="crm-hoje-vazio">✅ Sem follow-ups pendentes para hoje.</div>';return;}
+  el.innerHTML=`<div class="crm-hoje-titulo">📞 Para contactar hoje <span class="badge badge-warning">${due.length}</span></div><div class="crm-hoje-lista">`+
+    due.slice(0,15).map(c=>{const atraso=c.proximoFollowup<hoje;return `<button class="crm-hoje-item" onclick="openCRMFicha('${c.id}')"><span class="crm-hoje-nome">${escHtml(c.nome)}</span><span class="crm-hoje-meta">${CRM_LISTAS[c.lista].icon} ${escHtml(crmEstadoInfo(c.lista,c.estado).nome)} · <span style="color:${atraso?'var(--danger)':'var(--warning)'}">${atraso?'desde '+crmFmtData(c.proximoFollowup):'hoje'}</span></span></button>`;}).join('')+
+    (due.length>15?`<div class="crm-hoje-mais">+${due.length-15} mais</div>`:'')+'</div>';
+}
+function renderCRMFiltros(){
+  const doLista=crmContactos.filter(c=>c.lista===crmLista);
+  const chips=[['','Em curso',doLista.filter(c=>!crmIsFinal(c)).length],...CRM_LISTAS[crmLista].estados.map(e=>[e[0],e[1],doLista.filter(c=>c.estado===e[0]).length]),['*','Todos',doLista.length]];
+  document.getElementById('crm-filtros').innerHTML=chips.map(([id,n,ct])=>`<button class="coach-filter-btn${crmFiltroEstado===id?' active':''}" onclick="crmSetFiltro('${id}')">${escHtml(n)}<span class="crm-chip-ct">${ct}</span></button>`).join('');
+}
+function renderCRMLista(){
+  const hoje=crmHoje();const q=crmPesquisa.trim().toLowerCase();
+  let arr=crmContactos.filter(c=>c.lista===crmLista);
+  if(crmFiltroEstado==='')arr=arr.filter(c=>!crmIsFinal(c));else if(crmFiltroEstado!=='*')arr=arr.filter(c=>c.estado===crmFiltroEstado);
+  if(q)arr=arr.filter(c=>[c.nome,c.telefone,c.email,c.instagram,c.notas,c.origem].some(v=>String(v||'').toLowerCase().includes(q)));
+  arr.sort((a,b)=>{const fa=a.proximoFollowup||'9999',fb=b.proximoFollowup||'9999';if(fa!==fb)return fa.localeCompare(fb);return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
+  const el=document.getElementById('crm-lista');
+  if(!arr.length){el.innerHTML=`<div class="crm-vazio">${crmContactos.some(c=>c.lista===crmLista)?'Nenhum contacto com este filtro.':'Ainda não há contactos nesta lista. Toque em <b>+ Novo contacto</b> para começar.'}</div>`;return;}
+  el.innerHTML=arr.map(c=>crmCard(c,hoje)).join('');
+}
+function crmCard(c,hoje){
+  const e=crmEstadoInfo(c.lista,c.estado);
+  const ult=crmInteracoes.filter(i=>i.contactoId===c.id).sort((a,b)=>String(b.data).localeCompare(String(a.data)))[0];
+  const tel=crmTelLimpo(c.telefone);
+  let fu='';
+  if(c.proximoFollowup){if(c.proximoFollowup<hoje)fu=`<span class="crm-fu atrasado">⏰ ${crmFmtData(c.proximoFollowup)}</span>`;else if(c.proximoFollowup===hoje)fu='<span class="crm-fu hoje">⏰ Hoje</span>';else fu=`<span class="crm-fu">⏰ ${crmFmtData(c.proximoFollowup)}</span>`;}
+  const meta=[c.origem,crmNomeResp(c.responsavel)].filter(Boolean).map(escHtml).join(' · ');
+  const extra=[];
+  if(c.dataExperiencia&&['exp_marcada','exp_feita'].includes(c.estado))extra.push('🏋️ Experiência '+crmFmtData(c.dataExperiencia));
+  if(c.dataConversao&&c.estado===CRM_CONVERSAO[c.lista])extra.push('✅ '+crmFmtData(c.dataConversao)+(c.valor?' · '+crmFmtEuro(c.valor):''));
+  if(c.instagram)extra.push(escHtml('@'+c.instagram.replace(/^@/,'')));
+  return `<div class="crm-card" onclick="openCRMFicha('${c.id}')">
+    <div class="crm-card-top"><div class="crm-card-nome">${escHtml(c.nome)}</div><span class="badge badge-${e.cor}">${escHtml(e.nome)}</span></div>
+    ${meta?`<div class="crm-card-meta">${meta}</div>`:''}
+    ${extra.length?`<div class="crm-card-meta">${extra.join(' · ')}</div>`:''}
+    ${ult?`<div class="crm-card-ult">💬 ${crmFmtData(crmDataLocal(ult.data))} · ${escHtml(ult.canal)}${ult.nota?': '+escHtml(ult.nota):''}</div>`:''}
+    <div class="crm-card-acoes">${fu}<span style="flex:1"></span>${tel?`<a class="crm-btn-mini" href="https://wa.me/${tel}" target="_blank" rel="noopener" onclick="event.stopPropagation()">WhatsApp</a><a class="crm-btn-mini" href="tel:+${tel}" onclick="event.stopPropagation()">Ligar</a>`:''}</div>
+  </div>`;
+}
+
+// ── Ficha (novo / editar) ──
+function openCRMNovo(){
+  crmEditId=null;
+  const estado=CRM_LISTAS[crmLista].estados[0][0];
+  crmPreencherFicha({lista:crmLista,estado,nome:'',telefone:'',email:'',instagram:'',origem:crmLista==='instagram'?'Instagram':'',responsavel:crmGetResp(),dataExperiencia:'',dataConversao:'',valor:null,proximoFollowup:crmFollowupDefault(crmLista,estado),notas:''});
+  document.getElementById('crm-modal-titulo').textContent='Novo contacto';
+  document.getElementById('crm-modal-sub').textContent='Preencha pelo menos o nome. O resto pode ser completado depois.';
+  document.getElementById('crm-registo-wrap').style.display='none';
+  document.getElementById('crm-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('crm-f-nome').focus(),100);
+}
+function openCRMFicha(id){
+  const c=crmContactos.find(x=>x.id===id);if(!c)return;
+  crmEditId=id;crmPreencherFicha(c);
+  document.getElementById('crm-modal-titulo').textContent=c.nome;
+  const desde=crmDataLocal(c.createdAt);
+  document.getElementById('crm-modal-sub').textContent=CRM_LISTAS[c.lista].icon+' '+CRM_LISTAS[c.lista].nome+(desde?' · no CRM desde '+crmFmtData(desde):'');
+  document.getElementById('crm-registo-wrap').style.display='block';
+  crmFillSelect('crm-i-canal',CRM_CANAIS.map(x=>[x,x]),'WhatsApp');
+  crmFillSelect('crm-i-estado',[['','Manter: '+crmEstadoInfo(c.lista,c.estado).nome],...CRM_LISTAS[c.lista].estados.filter(e=>e[0]!==c.estado).map(e=>[e[0],e[1]])],'');
+  document.getElementById('crm-i-nota').value='';
+  document.getElementById('crm-i-followup').value='';
+  renderCRMHistorico(c);
+  document.getElementById('crm-modal').classList.add('open');
+}
+function crmPreencherFicha(c){
+  crmFillSelect('crm-f-lista',Object.entries(CRM_LISTAS).map(([k,v])=>[k,v.icon+' '+v.nome]),c.lista);
+  crmFillSelect('crm-f-estado',CRM_LISTAS[c.lista].estados.map(e=>[e[0],e[1]]),c.estado);
+  crmPreencherOrigens(c.lista,c.origem);
+  crmFillSelect('crm-f-resp',[['','—'],...coaches.map(x=>[x.id,x.name])],c.responsavel||'');
+  document.getElementById('crm-f-nome').value=c.nome||'';
+  document.getElementById('crm-f-telefone').value=c.telefone||'';
+  document.getElementById('crm-f-instagram').value=c.instagram||'';
+  document.getElementById('crm-f-email').value=c.email||'';
+  document.getElementById('crm-f-followup').value=c.proximoFollowup||'';
+  document.getElementById('crm-f-exp').value=c.dataExperiencia||'';
+  document.getElementById('crm-f-conv').value=c.dataConversao||'';
+  document.getElementById('crm-f-valor').value=c.valor!=null?c.valor:'';
+  document.getElementById('crm-f-notas').value=c.notas||'';
+  crmToggleCampos();
+}
+function crmPreencherOrigens(lista,val){
+  const opts=lista==='inativos'?CRM_SITUACOES:CRM_ORIGENS;
+  const extra=val&&!opts.includes(val)?[[val,val]]:[];
+  crmFillSelect('crm-f-origem',[['','—'],...opts.map(o=>[o,o]),...extra],val||'');
+  document.getElementById('crm-f-origem-label').textContent=lista==='inativos'?'Situação':'Origem';
+}
+function crmToggleCampos(){
+  const lista=document.getElementById('crm-f-lista').value,estado=document.getElementById('crm-f-estado').value;
+  const conv=CRM_CONVERSAO[lista];
+  document.getElementById('crm-f-exp-wrap').style.display=(lista==='leads'||lista==='instagram')?'':'none';
+  const showConv=!!conv&&(estado===conv||!!document.getElementById('crm-f-conv').value);
+  document.getElementById('crm-f-conv-wrap').style.display=showConv?'':'none';
+  document.getElementById('crm-f-valor-wrap').style.display=showConv?'':'none';
+  document.getElementById('crm-f-conv-label').textContent=lista==='inativos'?'Data de reativação':'Data de inscrição';
+}
+function crmOnListaChange(){
+  const lista=document.getElementById('crm-f-lista').value;
+  const estado=CRM_LISTAS[lista].estados[0][0];
+  crmFillSelect('crm-f-estado',CRM_LISTAS[lista].estados.map(e=>[e[0],e[1]]),estado);
+  crmPreencherOrigens(lista,lista==='instagram'?'Instagram':document.getElementById('crm-f-origem').value);
+  crmToggleCampos();
+}
+function crmOnEstadoChange(){
+  const lista=document.getElementById('crm-f-lista').value,estado=document.getElementById('crm-f-estado').value;
+  if(estado===CRM_CONVERSAO[lista]&&!document.getElementById('crm-f-conv').value)document.getElementById('crm-f-conv').value=crmHoje();
+  if(estado==='exp_feita'&&!document.getElementById('crm-f-exp').value)document.getElementById('crm-f-exp').value=crmHoje();
+  if((CRM_FINAIS[lista]||[]).includes(estado))document.getElementById('crm-f-followup').value='';
+  crmToggleCampos();
+}
+function crmLerFicha(){
+  const v=id=>document.getElementById(id).value;
+  const valor=v('crm-f-valor').replace(',','.');
+  return{lista:v('crm-f-lista'),estado:v('crm-f-estado'),nome:v('crm-f-nome').trim(),telefone:v('crm-f-telefone').trim(),instagram:v('crm-f-instagram').trim().replace(/^@/,''),email:v('crm-f-email').trim(),origem:v('crm-f-origem'),responsavel:v('crm-f-resp'),proximoFollowup:v('crm-f-followup'),dataExperiencia:v('crm-f-exp'),dataConversao:v('crm-f-conv'),valor:valor===''?null:parseFloat(valor),notas:v('crm-f-notas').trim()};
+}
+async function saveCRMFicha(){
+  const f=crmLerFicha();
+  if(!f.nome){showToast('⚠️','Falta o nome','Escreva o nome do contacto.','warn');document.getElementById('crm-f-nome').focus();return;}
+  if(f.estado==='exp_marcada'&&!f.dataExperiencia){showToast('⚠️','Falta a data','Indique a data da experiência.','warn');document.getElementById('crm-f-exp').focus();return;}
+  if(f.responsavel)crmSetResp(f.responsavel);
+  const isNew=!crmEditId;
+  let c,antes=null;
+  if(isNew){c={id:crypto.randomUUID(),createdAt:new Date().toISOString(),contactoOrigemId:null,...f};c.estado='';crmAplicarEstado(c,f.estado);c.dataConversao=f.dataConversao||c.dataConversao;}
+  else{
+    c=crmContactos.find(x=>x.id===crmEditId);if(!c)return;
+    antes={...c};
+    const novoEstado=f.estado;Object.assign(c,f);c.estado=antes.estado;
+    if(antes.lista!==c.lista)c.estado='';
+    if(novoEstado!==c.estado)crmAplicarEstado(c,novoEstado);
+    c.dataConversao=f.dataConversao||c.dataConversao;
+    if(c.estado!==CRM_CONVERSAO[c.lista]&&!f.dataConversao)c.dataConversao='';
+  }
+  if(!(await crmSave(c,isNew))){if(antes)Object.assign(c,antes);return;}
+  if(isNew)crmContactos.push(c);
+  else if(antes.estado!==c.estado||antes.lista!==c.lista){
+    await crmSaveInteracao({id:crypto.randomUUID(),contactoId:c.id,data:new Date().toISOString(),canal:CRM_CANAL_AUTO,nota:antes.lista!==c.lista?'Mudou para a lista '+CRM_LISTAS[c.lista].nome:'Estado: '+crmEstadoInfo(antes.lista,antes.estado).nome+' → '+crmEstadoInfo(c.lista,c.estado).nome,responsavel:c.responsavel,estadoNovo:c.estado});
+  }
+  await crmCriarNovoCliente(c);
+  crmLista=c.lista;
+  closeModal('crm-modal');
+  showToast('✅','Guardado',c.nome,'success',2500);
+  renderCRM();
+}
+async function addCRMInteracao(){
+  const c=crmContactos.find(x=>x.id===crmEditId);if(!c)return;
+  const canal=document.getElementById('crm-i-canal').value,nota=document.getElementById('crm-i-nota').value.trim();
+  const novoEstado=document.getElementById('crm-i-estado').value,followup=document.getElementById('crm-i-followup').value;
+  if(!nota&&!novoEstado&&!followup){showToast('⚠️','Nada para registar','Escreva o que aconteceu, mude o estado ou marque o próximo follow-up.','warn');return;}
+  if(novoEstado==='exp_marcada'&&!document.getElementById('crm-f-exp').value){showToast('⚠️','Falta a data','Preencha a data da experiência na ficha, acima.','warn');document.getElementById('crm-f-exp-wrap').style.display='';document.getElementById('crm-f-exp').focus();return;}
+  const resp=document.getElementById('crm-f-resp').value||c.responsavel;
+  const antes={...c};
+  // Guardar também o que foi alterado na ficha (ex.: data da experiência, mensalidade)
+  const f=crmLerFicha();if(f.nome)Object.assign(c,{nome:f.nome,telefone:f.telefone,instagram:f.instagram,email:f.email,origem:f.origem,responsavel:f.responsavel,dataExperiencia:f.dataExperiencia,valor:f.valor,notas:f.notas});
+  if(novoEstado)crmAplicarEstado(c,novoEstado);
+  if(followup)c.proximoFollowup=followup;
+  else if(!crmIsFinal(c)&&c.proximoFollowup&&c.proximoFollowup<=crmHoje())c.proximoFollowup='';
+  if(!(await crmSave(c,false))){Object.assign(c,antes);return;}
+  await crmSaveInteracao({id:crypto.randomUUID(),contactoId:c.id,data:new Date().toISOString(),canal,nota,responsavel:resp,estadoNovo:novoEstado||''});
+  await crmCriarNovoCliente(c);
+  if(novoEstado&&novoEstado===CRM_CONVERSAO[c.lista]&&!c.valor)showToast('💶','Falta a mensalidade','Preencha a mensalidade na ficha e carregue em Guardar, para contar nas vendas.','info',6000);
+  else showToast('✅','Contacto registado',c.nome,'success',2500);
+  openCRMFicha(c.id);
+  renderCRM();
+}
+function renderCRMHistorico(c){
+  const its=crmInteracoes.filter(i=>i.contactoId===c.id).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  const el=document.getElementById('crm-historico');
+  if(!its.length){el.innerHTML='<div class="crm-hist-vazio">Ainda sem contactos registados.</div>';return;}
+  el.innerHTML=its.map(i=>{const d=new Date(i.data);const quando=d.toLocaleDateString('pt-PT',{day:'2-digit',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});const quem=crmNomeResp(i.responsavel);
+    return `<div class="crm-hist-item"><div class="crm-hist-data">${escHtml(quando)} · ${escHtml(i.canal||'—')}${quem?' · '+escHtml(quem):''}</div>${i.nota?`<div>${escHtml(i.nota)}</div>`:''}${i.estadoNovo&&i.canal!==CRM_CANAL_AUTO?`<div style="margin-top:3px"><span class="badge badge-${crmEstadoInfo(c.lista,i.estadoNovo).cor}">${escHtml(crmEstadoInfo(c.lista,i.estadoNovo).nome)}</span></div>`:''}</div>`;}).join('');
+}
+async function deleteCRMContacto(){
+  const c=crmContactos.find(x=>x.id===crmEditId);if(!c)return;
+  if(!confirm('Apagar '+c.nome+' e todo o histórico de contactos? Esta ação não se pode desfazer.'))return;
+  const res=await sb.from('crm_contactos').delete().eq('id',c.id);
+  if(res.error){showToast('⚠️','Erro ao apagar',res.error.message||'Tente de novo.','warn');return;}
+  crmContactos=crmContactos.filter(x=>x.id!==c.id);crmInteracoes=crmInteracoes.filter(i=>i.contactoId!==c.id);
+  closeModal('crm-modal');showToast('🗑️','Contacto apagado',c.nome,'info',2500);renderCRM();
+}
+
+// ── KPIs ──
+function kpiFunilSemana(inicio){
+  const fim=crmAddDias(inicio,6);const dentro=x=>!!x&&x>=inicio&&x<=fim;
+  const lc=crmContactos.filter(c=>c.lista==='leads'||c.lista==='instagram');
+  const leads=lc.filter(c=>dentro(crmDataLocal(c.createdAt))&&(c.lista==='leads'||CRM_IG_RESPONDEU.includes(c.estado))).length;
+  const prosp=lc.filter(c=>dentro(c.dataExperiencia)).length;
+  const conv=lc.filter(c=>c.estado==='inscrito'&&dentro(c.dataConversao));
+  const ig=crmContactos.filter(c=>c.lista==='instagram'&&dentro(crmDataLocal(c.createdAt))).length;
+  return{inicio,fim,leads,prosp,conv:conv.length,taxa:prosp?conv.length/prosp*100:null,vendas:conv.reduce((a,c)=>a+(c.valor||0),0),ig};
+}
+function kpiRetencaoMes(mes){
+  const r=crmRetencao.find(x=>x.mes===mes)||{};const dentro=x=>!!x&&x.startsWith(mes);
+  const novos=crmContactos.filter(c=>(c.lista==='leads'||c.lista==='instagram')&&c.estado==='inscrito'&&dentro(c.dataConversao)).length;
+  const reat=crmContactos.filter(c=>c.lista==='inativos'&&c.estado==='reativado'&&dentro(c.dataConversao)).length;
+  const ativos=r.ativos??null,cancel=r.cancelamentos??null,cong=r.congelamentos??null;
+  return{mes,ativos,cancel,cong,novos,reat,churn:ativos?(cancel||0)/ativos*100:null,saldo:novos+reat-(cancel||0)};
+}
+function kpiPessoas(mes){
+  const dentro=x=>!!x&&x.startsWith(mes);const hoje=crmHoje();
+  const ids=new Set([...crmContactos.map(c=>c.responsavel||''),...crmInteracoes.filter(i=>dentro(crmDataLocal(i.data))).map(i=>i.responsavel||'')]);
+  return [...ids].map(id=>{
+    const contactos=crmInteracoes.filter(i=>(i.responsavel||'')===id&&i.canal!==CRM_CANAL_AUTO&&dentro(crmDataLocal(i.data))).length;
+    const meus=crmContactos.filter(c=>(c.responsavel||'')===id);
+    const novos=meus.filter(c=>c.lista!=='novos'&&dentro(crmDataLocal(c.createdAt))).length;
+    const exps=meus.filter(c=>dentro(c.dataExperiencia)).length;
+    const conv=meus.filter(c=>CRM_CONVERSAO[c.lista]&&c.estado===CRM_CONVERSAO[c.lista]&&dentro(c.dataConversao)).length;
+    const atraso=meus.filter(c=>c.proximoFollowup&&c.proximoFollowup<hoje&&!crmIsFinal(c)).length;
+    return{id,nome:id?(crmNomeResp(id)||'(colaborador removido)'):'Sem responsável',contactos,novos,exps,conv,taxa:exps?conv/exps*100:null,atraso};
+  }).filter(p=>p.contactos||p.novos||p.exps||p.conv||p.atraso).sort((a,b)=>b.conv-a.conv||b.contactos-a.contactos);
+}
+function kpiCard(label,valor,cor,sub){return `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value${cor?' '+cor:''}">${valor}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`;}
+function renderKPIs(){
+  document.getElementById('kpi-banner').style.display=crmTablesOk?'none':'block';
+  const mesEl=document.getElementById('kpi-mes');if(!mesEl.value)mesEl.value=crmHoje().slice(0,7);const mes=mesEl.value;
+  // Funil: últimas 8 semanas (segunda a domingo)
+  const ini=crmSemanaInicio(crmHoje());const semanas=[];for(let i=7;i>=0;i--)semanas.push(kpiFunilSemana(crmAddDias(ini,-7*i)));
+  const at=semanas[semanas.length-1],ant=semanas[semanas.length-2];
+  const delta=(a,b)=>{if(b==null)return '';const d=a-b;return d===0?'= semana passada':(d>0?'+':'')+d+' vs semana passada';};
+  document.getElementById('kpi-funil-cards').innerHTML=
+    kpiCard('Leads · esta semana',at.leads,'yellow',delta(at.leads,ant.leads))+
+    kpiCard('Prospetos',at.prosp,'',delta(at.prosp,ant.prosp))+
+    kpiCard('Convertidos',at.conv,'green',delta(at.conv,ant.conv))+
+    kpiCard('% Conversão',crmFmtPct(at.taxa),'',ant.taxa!=null?'semana passada: '+crmFmtPct(ant.taxa):'')+
+    kpiCard('Vendas',crmFmtEuro(at.vendas),'green','');
+  const lbl=s=>{const a=new Date(s.inicio+'T12:00:00'),b=new Date(s.fim+'T12:00:00');return 'S'+getWeekNumber(a)+' · '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+CRM_MESES[a.getMonth()]:'')+'–'+crmFmtData(s.fim);};
+  document.getElementById('kpi-funil-body').innerHTML=semanas.slice().reverse().map((s,i)=>`<tr class="${i===0?'kpi-atual':''}"><td>${lbl(s)}${i===0?' <span class="badge badge-in">atual</span>':''}</td><td class="num">${s.leads}</td><td class="num">${s.prosp}</td><td class="num">${s.conv}</td><td><span class="kpi-bar"><span style="width:${Math.min(100,s.taxa||0)}%"></span></span>${crmFmtPct(s.taxa)}</td><td class="num">${crmFmtEuro(s.vendas)}</td><td class="num">${s.ig}</td></tr>`).join('');
+  // Retenção: 6 meses até ao mês escolhido
+  const meses=[];for(let i=5;i>=0;i--){const d=new Date(mes+'-15T12:00:00');d.setMonth(d.getMonth()-i);meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}
+  const rm=kpiRetencaoMes(mes);
+  document.getElementById('kpi-ret-cards').innerHTML=
+    kpiCard('Ativos · '+crmNomeMes(mes).split(' ')[0],rm.ativos??'—','yellow','')+
+    kpiCard('Novos',rm.novos,'green','')+
+    kpiCard('Reativados',rm.reat,'green','')+
+    kpiCard('Cancelamentos',rm.cancel??'—',rm.cancel?'red':'','')+
+    kpiCard('Congelamentos',rm.cong??'—','','')+
+    kpiCard('Churn',crmFmtPct(rm.churn),rm.churn!=null&&rm.churn>5?'red':'','Saldo do mês: '+(rm.saldo>0?'+':'')+rm.saldo);
+  const inp=(m,campo,v)=>`<input type="number" min="0" step="1" inputmode="numeric" value="${v??''}" onchange="saveRetencao('${m}','${campo}',this.value)" aria-label="${campo} ${m}">`;
+  document.getElementById('kpi-ret-body').innerHTML=meses.slice().reverse().map(m=>{const r=kpiRetencaoMes(m);return `<tr class="${m===mes?'kpi-atual':''}"><td>${crmNomeMes(m)}</td><td class="num">${inp(m,'ativos',r.ativos)}</td><td class="num">${r.novos}</td><td class="num">${r.reat}</td><td class="num">${inp(m,'cancelamentos',r.cancel)}</td><td class="num">${inp(m,'congelamentos',r.cong)}</td><td class="num">${crmFmtPct(r.churn)}</td><td class="num" style="color:${r.saldo>0?'var(--success)':r.saldo<0?'var(--danger)':'inherit'}">${r.saldo>0?'+':''}${r.saldo}</td></tr>`;}).join('');
+  // Follow-up por pessoa (mês escolhido)
+  document.getElementById('kpi-pessoas-titulo').textContent='Follow-up por pessoa · '+crmNomeMes(mes);
+  const ps=kpiPessoas(mes);
+  document.getElementById('kpi-pessoas-body').innerHTML=ps.length?ps.map(p=>`<tr><td>${escHtml(p.nome)}</td><td class="num">${p.contactos}</td><td class="num">${p.novos}</td><td class="num">${p.exps}</td><td class="num">${p.conv}</td><td class="num">${crmFmtPct(p.taxa)}</td><td class="num" style="color:${p.atraso?'var(--danger)':'inherit'}">${p.atraso}</td></tr>`).join(''):'<tr><td colspan="7" style="color:#888;text-align:center;padding:20px">Sem atividade no CRM neste mês.</td></tr>';
+}
+async function saveRetencao(mes,campo,valor){
+  if(!crmTablesOk){showToast('⚠️','CRM sem tabelas','Corra primeiro o SQL do CRM no Supabase.','warn');return;}
+  let r=crmRetencao.find(x=>x.mes===mes);if(!r){r={mes,ativos:null,cancelamentos:null,congelamentos:null,notas:''};crmRetencao.push(r);}
+  const antes=r[campo];r[campo]=valor===''?null:Math.max(0,parseInt(valor,10)||0);
+  const res=await sb.from('crm_retencao').upsert({gym_id:GYM_ID,mes,ativos:r.ativos,cancelamentos:r.cancelamentos,congelamentos:r.congelamentos,notas:r.notas||null});
+  if(res.error){r[campo]=antes;showToast('⚠️','Erro ao guardar',res.error.message||'Tente de novo.','warn');}
+  renderKPIs();
+}
+
 </script>
 </body>
 </html>
