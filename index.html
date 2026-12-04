@@ -728,6 +728,29 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
 .termo-box.ok { border-color:rgba(34,197,94,.35); }
 .termo-box.falta { border-color:rgba(255,165,0,.5); }
 .termo-box-sub { font-size:.76rem; color:#999; margin-top:3px; }
+/* ═══ CRM · faixa de hoje com ações e regras ═══ */
+.crm-hoje-rows { display:flex; flex-direction:column; gap:8px; }
+.crm-hoje-row { display:flex; justify-content:space-between; align-items:center; gap:10px 14px; flex-wrap:wrap; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; cursor:pointer; }
+.crm-hoje-row:hover { border-color:#444; }
+.crm-hoje-info { display:flex; flex-direction:column; gap:3px; min-width:0; flex:1 1 220px; }
+.crm-hoje-info .crm-hoje-nome { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.crm-hoje-acoes { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.crm-pres-q { font-size:.78rem; color:#ccc; font-weight:700; margin-right:2px; }
+.crm-btn-mini { cursor:pointer; }
+.crm-btn-sim:hover { border-color:var(--success); color:var(--success); }
+.crm-btn-nao:hover { border-color:var(--danger); color:var(--danger); }
+.crm-btn-wa { border-color:rgba(37,211,102,.45); }
+.crm-btn-wa:hover { border-color:#25d366; color:#25d366; }
+.crm-btn-termo { border-color:rgba(255,165,0,.5); color:#ffc06b; }
+.crm-mini-ok { font-size:.74rem; color:var(--success); font-weight:700; }
+.crm-hoje-mais-btn { margin-top:10px; background:none; border:1px dashed var(--border); color:#aaa; border-radius:8px; padding:8px 12px; font-size:.8rem; cursor:pointer; width:100%; font-family:inherit; }
+.crm-regra { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; }
+.crm-regra-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.crm-regra-dias-txt { font-size:.8rem; color:#bbb; text-transform:none; letter-spacing:0; display:flex; align-items:center; gap:6px; }
+.crm-regra-dias-txt input { width:58px; padding:6px 8px; background:var(--surface); border:1px solid var(--border); border-radius:6px; color:var(--text); font-family:'DM Mono',monospace; text-align:center; outline:none; }
+.crm-regra textarea { width:100%; padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:inherit; font-size:.86rem; line-height:1.45; outline:none; resize:vertical; }
+.crm-regra textarea:focus, .crm-regra-dias-txt input:focus { border-color:var(--accent); }
+.crm-card-pres { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -761,7 +784,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 04-12-C</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 04-12-D</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1134,7 +1157,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <h1 style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:900;text-transform:uppercase">CRM</h1>
       <p style="color:#888;font-size:.88rem;margin-top:4px">Leads, experiências, reativações e acompanhamento de novos clientes</p>
     </div>
-    <button class="btn-add" onclick="openCRMNovo()">+ Novo contacto</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-secondary" onclick="openCRMRegras()" style="width:auto;margin:0;padding:11px 16px">⚙️ Regras e mensagens</button><button class="btn-add" onclick="openCRMNovo()">+ Novo contacto</button></div>
   </div>
   <div id="crm-banner" class="crm-banner" style="display:none">⚠️ As tabelas do CRM ainda não existem no Supabase. Corra uma vez o ficheiro <b>staffa-crm-tabelas.sql</b> no SQL Editor do Supabase e recarregue a página.</div>
   <div id="crm-hoje" class="crm-hoje"></div>
@@ -2138,7 +2161,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="form-group"><label for="crm-f-origem" id="crm-f-origem-label">Origem</label><select id="crm-f-origem"></select></div>
       <div class="form-group"><label for="crm-f-resp">Responsável</label><select id="crm-f-resp"></select></div>
       <div class="form-group"><label for="crm-f-followup">Próximo follow-up</label><input id="crm-f-followup" type="date"></div>
-      <div class="form-group" id="crm-f-exp-wrap"><label for="crm-f-exp">Data da experiência</label><input id="crm-f-exp" type="date"></div>
+      <div class="form-group" id="crm-f-exp-wrap"><label for="crm-f-exp">Data da experiência</label><input id="crm-f-exp" type="date" onchange="if(document.getElementById('crm-f-estado').value==='exp_marcada')crmOnEstadoChange()"></div>
       <div class="form-group" id="crm-f-conv-wrap"><label for="crm-f-conv" id="crm-f-conv-label">Data de inscrição</label><input id="crm-f-conv" type="date"></div>
       <div class="form-group" id="crm-f-valor-wrap"><label for="crm-f-valor">Mensalidade (€)</label><input id="crm-f-valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 59.90"></div>
       <div class="form-group crm-span2"><label for="crm-f-notas">Notas</label><textarea id="crm-f-notas" rows="3"></textarea></div>
@@ -2195,6 +2218,19 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
     <canvas id="termo-sig" class="termo-sig"></canvas>
     <div class="termo-local" id="termo-local"></div>
     <button class="btn-scan" id="termo-btn" onclick="saveTermo()">Assinar e guardar</button>
+  </div>
+</div>
+
+<!-- CRM: REGRAS DE FOLLOW-UP E MENSAGENS -->
+<div class="modal-overlay" id="crm-regras-modal">
+  <div class="modal modal-wide crm-modal">
+    <button class="modal-close" onclick="closeModal('crm-regras-modal')">✕</button>
+    <h2>Regras e mensagens</h2>
+    <p style="margin-bottom:6px">Depois de cada contacto, o CRM marca sozinho o próximo follow-up conforme o estado. A mensagem é a que abre já escrita no WhatsApp.</p>
+    <p style="font-size:.8rem;margin-bottom:8px">Pode usar: <b>{nome}</b> (primeiro nome) · <b>{responsavel}</b> · <b>{box}</b> · <b>{data}</b> (data da experiência)</p>
+    <div id="crm-regras-lista"></div>
+    <button class="btn-scan" onclick="saveCRMRegras()" style="margin-top:14px">Guardar regras</button>
+    <button class="btn-secondary" onclick="resetCRMRegras()" style="margin-top:10px">Repor originais</button>
   </div>
 </div>
 
@@ -5915,8 +5951,8 @@ window.addEventListener('load', function() {
 // ══════════════════════════════════════════════════
 // Cada lista tem os seus estados: [id, nome, cor do badge]
 const CRM_LISTAS={
-  leads:{nome:'Leads e experiências',icon:'🎯',estados:[['novo','Novo','info'],['contactado','Contactado','out'],['exp_marcada','Experiência marcada','in'],['exp_feita','Experiência feita','warning'],['inscrito','Inscrito','success'],['perdido','Perdido','danger']]},
-  instagram:{nome:'Instagram',icon:'📸',estados:[['enviada','Mensagem enviada','out'],['vista','Vista','info'],['sem_resposta','Sem resposta','out'],['respondeu','Respondeu','warning'],['exp_marcada','Experiência marcada','in'],['inscrito','Inscrito','success'],['nao_contactar','Não contactar','danger']]},
+  leads:{nome:'Leads e experiências',icon:'🎯',estados:[['novo','Novo','info'],['contactado','Contactado','out'],['exp_marcada','Experiência marcada','in'],['faltou','Faltou à experiência','danger'],['exp_feita','Experiência feita','warning'],['inscrito','Inscrito','success'],['perdido','Perdido','danger']]},
+  instagram:{nome:'Instagram',icon:'📸',estados:[['enviada','Mensagem enviada','out'],['vista','Vista','info'],['sem_resposta','Sem resposta','out'],['respondeu','Respondeu','warning'],['exp_marcada','Experiência marcada','in'],['faltou','Faltou à experiência','danger'],['exp_feita','Experiência feita','warning'],['inscrito','Inscrito','success'],['nao_contactar','Não contactar','danger']]},
   inativos:{nome:'Faltosos e inativos',icon:'🔁',estados:[['por_contactar','Por contactar','warning'],['contactado','Contactado','info'],['vai_voltar','Vai voltar','in'],['reativado','Reativado','success'],['nao_volta','Não volta','danger']]},
   novos:{nome:'Novos clientes',icon:'🌱',estados:[['acompanhar','A acompanhar','info'],['contactado','Contactado','out'],['em_risco','Em risco','danger'],['satisfeito','Satisfeito','success']]}
 };
@@ -5965,6 +6001,7 @@ async function loadCRM(){
     crmInteracoes=(i.data||[]).map(x=>({id:x.id,contactoId:x.contacto_id,data:x.data,canal:x.canal||'',nota:x.nota||'',responsavel:x.responsavel||'',estadoNovo:x.estado_novo||''}));
     crmRetencao=(r.data||[]).map(x=>({mes:x.mes,ativos:x.ativos,cancelamentos:x.cancelamentos,congelamentos:x.congelamentos,notas:x.notas||''}));
     await loadTermos();
+    await loadCRMRegras();
     // Atualizar o ecrã aberto (sem interromper quem está a escrever)
     const crmPage=document.getElementById('page-crm'),kpiPage=document.getElementById('page-kpis');
     if(crmPage&&crmPage.classList.contains('active')&&!document.getElementById('crm-modal').classList.contains('open'))renderCRM();
@@ -5992,12 +6029,6 @@ function crmAplicarEstado(c,novo){
   if((CRM_FINAIS[c.lista]||[]).includes(novo))c.proximoFollowup='';
   c.estado=novo;
 }
-function crmFollowupDefault(lista,estado){
-  if((CRM_FINAIS[lista]||[]).includes(estado))return '';
-  if(lista==='instagram')return crmAddDias(crmHoje(),3);
-  if(lista==='novos')return crmAddDias(crmHoje(),7);
-  return crmHoje();
-}
 // Quando uma lead/Instagram se inscreve, entra automaticamente em "Novos clientes"
 async function crmCriarNovoCliente(c){
   if(!['leads','instagram'].includes(c.lista)||c.estado!=='inscrito')return;
@@ -6015,22 +6046,6 @@ function renderCRM(){
   Object.keys(CRM_LISTAS).forEach(k=>{const el=document.getElementById('crm-count-'+k);if(el)el.textContent=crmContactos.filter(c=>c.lista===k&&!crmIsFinal(c)).length;});
   document.querySelectorAll('#crm-tabs .admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.lista===crmLista));
   renderCRMHoje();renderCRMFiltros();renderCRMLista();
-}
-function renderCRMHoje(){
-  const hoje=crmHoje();const el=document.getElementById('crm-hoje');
-  const exps=crmContactos.filter(c=>(c.lista==='leads'||c.lista==='instagram')&&c.dataExperiencia===hoje&&c.estado!=='perdido');
-  const due=crmContactos.filter(c=>c.proximoFollowup&&c.proximoFollowup<=hoje&&!crmIsFinal(c)).sort((a,b)=>a.proximoFollowup.localeCompare(b.proximoFollowup));
-  let html='';
-  if(exps.length){
-    html+=`<div class="crm-hoje-titulo">🏋️ Experiências hoje <span class="badge badge-in">${exps.length}</span></div><div class="crm-hoje-lista"${due.length?' style="margin-bottom:16px"':''}>`+
-      exps.map(c=>{const t=crmTermoDe(c);return `<button class="crm-hoje-item" onclick="${t?`openCRMFicha('${c.id}')`:`openTermo('${c.id}')`}"><span class="crm-hoje-nome">${escHtml(c.nome)}</span><span class="crm-hoje-meta">${t?'<span style="color:var(--success)">📝 Termo assinado</span>':'<span style="color:var(--warning)">✍️ Toque para assinar o termo</span>'}</span></button>`;}).join('')+'</div>';
-  }
-  if(due.length){
-    html+=`<div class="crm-hoje-titulo">📞 Para contactar hoje <span class="badge badge-warning">${due.length}</span></div><div class="crm-hoje-lista">`+
-      due.slice(0,15).map(c=>{const atraso=c.proximoFollowup<hoje;return `<button class="crm-hoje-item" onclick="openCRMFicha('${c.id}')"><span class="crm-hoje-nome">${escHtml(c.nome)}</span><span class="crm-hoje-meta">${CRM_LISTAS[c.lista].icon} ${escHtml(crmEstadoInfo(c.lista,c.estado).nome)} · <span style="color:${atraso?'var(--danger)':'var(--warning)'}">${atraso?'desde '+crmFmtData(c.proximoFollowup):'hoje'}</span></span></button>`;}).join('')+
-      (due.length>15?`<div class="crm-hoje-mais">+${due.length-15} mais</div>`:'')+'</div>';
-  }
-  el.innerHTML=html||'<div class="crm-hoje-vazio">✅ Sem follow-ups pendentes para hoje.</div>';
 }
 function renderCRMFiltros(){
   const doLista=crmContactos.filter(c=>c.lista===crmLista);
@@ -6063,8 +6078,9 @@ function crmCard(c,hoje){
     <div class="crm-card-top"><div class="crm-card-nome">${escHtml(c.nome)}</div><span class="badge badge-${e.cor}">${escHtml(e.nome)}</span></div>
     ${meta?`<div class="crm-card-meta">${meta}</div>`:''}
     ${extra.length?`<div class="crm-card-meta">${extra.join(' · ')}</div>`:''}
-    ${ult?`<div class="crm-card-ult">💬 ${crmFmtData(crmDataLocal(ult.data))} · ${escHtml(ult.canal)}${ult.nota?': '+escHtml(ult.nota):''}</div>`:''}
-    <div class="crm-card-acoes">${fu}<span style="flex:1"></span>${tel?`<a class="crm-btn-mini" href="https://wa.me/${tel}" target="_blank" rel="noopener" onclick="event.stopPropagation()">WhatsApp</a><a class="crm-btn-mini" href="tel:+${tel}" onclick="event.stopPropagation()">Ligar</a>`:''}</div>
+    ${ult?`<div class="crm-card-ult">💬 ${crmTxtDias(crmDiasDesde(crmDataLocal(ult.data)))} · ${escHtml(ult.canal)}${ult.nota?': '+escHtml(ult.nota):''}</div>`:''}
+    ${c.estado==='exp_marcada'&&c.dataExperiencia&&c.dataExperiencia<=hoje?`<div class="crm-card-pres"><span class="crm-pres-q">Compareceu à experiência?</span><button class="crm-btn-mini crm-btn-sim" onclick="event.stopPropagation();crmPresenca('${c.id}',true)">✅ Sim</button><button class="crm-btn-mini crm-btn-nao" onclick="event.stopPropagation();crmPresenca('${c.id}',false)">❌ Não</button></div>`:''}
+    <div class="crm-card-acoes">${fu}<span style="flex:1"></span>${tel?`<button class="crm-btn-mini crm-btn-wa" onclick="event.stopPropagation();crmEnviarMensagem('${c.id}')">💬 WhatsApp</button><a class="crm-btn-mini" href="tel:+${tel}" onclick="event.stopPropagation()">Ligar</a>`:''}</div>
   </div>`;
 }
 
@@ -6136,7 +6152,7 @@ function crmOnEstadoChange(){
   const lista=document.getElementById('crm-f-lista').value,estado=document.getElementById('crm-f-estado').value;
   if(estado===CRM_CONVERSAO[lista]&&!document.getElementById('crm-f-conv').value)document.getElementById('crm-f-conv').value=crmHoje();
   if(estado==='exp_feita'&&!document.getElementById('crm-f-exp').value)document.getElementById('crm-f-exp').value=crmHoje();
-  if((CRM_FINAIS[lista]||[]).includes(estado))document.getElementById('crm-f-followup').value='';
+  document.getElementById('crm-f-followup').value=crmProximoFollowup({lista,estado,dataExperiencia:document.getElementById('crm-f-exp').value});
   crmToggleCampos();
 }
 function crmLerFicha(){
@@ -6185,7 +6201,7 @@ async function addCRMInteracao(){
   const f=crmLerFicha();if(f.nome)Object.assign(c,{nome:f.nome,telefone:f.telefone,instagram:f.instagram,email:f.email,origem:f.origem,responsavel:f.responsavel,dataExperiencia:f.dataExperiencia,valor:f.valor,notas:f.notas});
   if(novoEstado)crmAplicarEstado(c,novoEstado);
   if(followup)c.proximoFollowup=followup;
-  else if(!crmIsFinal(c)&&c.proximoFollowup&&c.proximoFollowup<=crmHoje())c.proximoFollowup='';
+  else c.proximoFollowup=crmProximoFollowup(c); // automático: conforme as regras do estado
   if(!(await crmSave(c,false))){Object.assign(c,antes);return;}
   await crmSaveInteracao({id:crypto.randomUUID(),contactoId:c.id,data:new Date().toISOString(),canal,nota,responsavel:resp,estadoNovo:novoEstado||''});
   await crmCriarNovoCliente(c);
@@ -6415,6 +6431,141 @@ async function saveTermo(){
   if(c)openCRMFicha(c.id);
   renderCRM();
 }
+
+// ══════════════════════════════════════════════════
+// CRM · Follow-ups automáticos, mensagens prontas e presença nas experiências
+// Regras por lista/estado: ao fim de quantos dias voltar a contactar + mensagem de WhatsApp.
+// Guardadas em gyms.config.crmRegras (editáveis em CRM → ⚙️ Regras e mensagens).
+// ══════════════════════════════════════════════════
+const CRM_BOX_NOME='5.7 CrossFit';
+const CRM_REGRAS_DEFAULT={
+  'leads:novo':{dias:0,msg:'Olá {nome}! Fala {responsavel} da {box} 👋 Vi que tens interesse em experimentar o CrossFit. Queres marcar uma aula experimental? Diz-me que dia e hora te dá mais jeito.'},
+  'leads:contactado':{dias:2,msg:'Olá {nome}! Só para saber se ainda tens interesse em vir experimentar uma aula na {box}. Que dia te dá mais jeito esta semana?'},
+  'leads:exp_marcada':{dias:0,msg:'Olá {nome}! Lembrete da tua aula experimental na {box} {data}. Traz roupa confortável e uma garrafa de água. Até já! 💪'},
+  'leads:faltou':{dias:1,msg:'Olá {nome}! Sentimos a tua falta na aula experimental. Está tudo bem? Queres remarcar para outro dia?'},
+  'leads:exp_feita':{dias:1,msg:'Olá {nome}! Obrigado por teres vindo experimentar a {box}. Como te sentiste? Se quiseres, explico-te os planos para começares já.'},
+  'instagram:enviada':{dias:3,msg:'Olá {nome}! Obrigado pelo interesse na {box}. Queres vir experimentar uma aula? Diz-me que dia te dá jeito.'},
+  'instagram:vista':{dias:2,msg:'Olá {nome}! Ainda queres vir experimentar uma aula na {box}? Temos aulas de manhã, à tarde e ao fim de semana.'},
+  'instagram:sem_resposta':{dias:7,msg:'Olá {nome}! Se um dia quiseres experimentar o CrossFit, a {box} tem a porta aberta. É só dizeres!'},
+  'instagram:respondeu':{dias:1,msg:'Olá {nome}! Que dia te dá mais jeito para a tua aula experimental na {box}?'},
+  'instagram:exp_marcada':{dias:0,msg:'Olá {nome}! Lembrete da tua aula experimental na {box} {data}. Traz roupa confortável e uma garrafa de água. Até já! 💪'},
+  'instagram:faltou':{dias:1,msg:'Olá {nome}! Sentimos a tua falta na aula experimental. Está tudo bem? Queres remarcar para outro dia?'},
+  'inativos:por_contactar':{dias:0,msg:'Olá {nome}! Fala {responsavel} da {box}. Temos sentido a tua falta nos treinos! Está tudo bem? Quando quiseres voltar, estamos cá.'},
+  'inativos:contactado':{dias:3,msg:'Olá {nome}! Então, já pensaste em voltar aos treinos? Diz-me se te posso ajudar com horários.'},
+  'inativos:vai_voltar':{dias:7,msg:'Olá {nome}! Contamos contigo esta semana? Diz-me que dia vens e eu reservo-te lugar na aula.'},
+  'novos:acompanhar':{dias:7,msg:'Olá {nome}! Como estão a correr os primeiros treinos na {box}? Há alguma coisa em que te possamos ajudar?'},
+  'novos:contactado':{dias:14,msg:'Olá {nome}! Como te estás a sentir nos treinos? Se tiveres alguma dúvida sobre horários ou o plano, diz-me.'},
+  'novos:em_risco':{dias:2,msg:'Olá {nome}! Temos sentido a tua falta nos treinos. Está tudo bem? Podemos ajudar com horários ou com o plano?'}
+};
+let crmHojeTodos=false;
+
+function crmRegra(lista,estado){
+  const k=lista+':'+estado,def=CRM_REGRAS_DEFAULT[k]||{dias:3,msg:'Olá {nome}! Fala {responsavel} da {box}. Tudo bem?'};
+  const cfg=(gymConfig&&gymConfig.crmRegras&&gymConfig.crmRegras[k])||{};
+  return{dias:Number.isFinite(cfg.dias)?cfg.dias:def.dias,msg:cfg.msg||def.msg};
+}
+// Próximo follow-up automático, conforme o estado
+function crmProximoFollowup(c){
+  if(crmIsFinal(c))return '';
+  if(c.estado==='exp_marcada'&&c.dataExperiencia&&c.dataExperiencia>=crmHoje())return c.dataExperiencia;
+  return crmAddDias(crmHoje(),crmRegra(c.lista,c.estado).dias);
+}
+function crmFollowupDefault(lista,estado){return crmProximoFollowup({lista,estado,dataExperiencia:''});}
+function crmDiasDesde(ds){if(!ds)return null;return Math.round((new Date(crmHoje()+'T12:00:00')-new Date(ds+'T12:00:00'))/86400000);}
+function crmUltimoContacto(c){const i=crmInteracoes.filter(x=>x.contactoId===c.id&&x.canal!==CRM_CANAL_AUTO).sort((a,b)=>String(b.data).localeCompare(String(a.data)))[0];return i?crmDataLocal(i.data):'';}
+function crmTxtDias(n){return n===0?'hoje':n===1?'ontem':'há '+n+' dias';}
+function crmTxtUltimo(c){const u=crmUltimoContacto(c);if(u)return 'Último contacto '+crmTxtDias(crmDiasDesde(u));const d=crmDiasDesde(crmDataLocal(c.createdAt));return 'Ainda sem contacto'+(d?' · no CRM '+crmTxtDias(d):'');}
+function crmTxtDataExp(ds){const n=crmDiasDesde(ds);if(n===0)return 'hoje';if(n===-1)return 'amanhã';const d=new Date(ds+'T12:00:00');return d.toLocaleDateString('pt-PT',{weekday:'long'})+', '+crmFmtData(ds);}
+function crmMensagem(c){
+  const resp=crmNomeResp(c.responsavel)||crmNomeResp(crmGetResp())||'a equipa';
+  return crmRegra(c.lista,c.estado).msg.replace(/\{nome\}/g,(c.nome||'').split(' ')[0]).replace(/\{responsavel\}/g,resp.split(' ')[0]).replace(/\{box\}/g,CRM_BOX_NOME).replace(/\{data\}/g,c.dataExperiencia?crmTxtDataExp(c.dataExperiencia):'');
+}
+
+// ── Ações rápidas ──
+async function crmEnviarMensagem(cid){
+  const c=crmContactos.find(x=>x.id===cid);if(!c)return;
+  const msg=crmMensagem(c),tel=crmTelLimpo(c.telefone);
+  if(tel){window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank','noopener');return;}
+  try{await navigator.clipboard.writeText(msg);showToast('📋','Mensagem copiada',c.instagram?'Cole-a na conversa do Instagram.':'Este contacto não tem telemóvel.','info',4000);}catch(e){prompt('Copie a mensagem:',msg);}
+  if(c.instagram)window.open('https://instagram.com/'+encodeURIComponent(c.instagram.replace(/^@/,'')),'_blank','noopener');
+}
+async function crmContactadoRapido(cid){
+  const c=crmContactos.find(x=>x.id===cid);if(!c)return;
+  const antes={...c};
+  const passa={novo:'contactado',por_contactar:'contactado'}[c.estado];
+  if(passa&&CRM_LISTAS[c.lista].estados.some(e=>e[0]===passa))crmAplicarEstado(c,passa);
+  c.proximoFollowup=crmProximoFollowup(c);
+  if(!(await crmSave(c,false))){Object.assign(c,antes);return;}
+  await crmSaveInteracao({id:crypto.randomUUID(),contactoId:c.id,data:new Date().toISOString(),canal:c.telefone?'WhatsApp':(c.instagram?'Instagram':'Telefone'),nota:'Mensagem de follow-up enviada',responsavel:c.responsavel||crmGetResp(),estadoNovo:passa||''});
+  showToast('✅','Contacto registado',c.nome+(c.proximoFollowup?' · próximo contacto a '+crmFmtData(c.proximoFollowup):''),'success',3500);
+  renderCRM();
+}
+async function crmPresenca(cid,veio){
+  const c=crmContactos.find(x=>x.id===cid);if(!c)return;
+  const antes={...c};
+  crmAplicarEstado(c,veio?'exp_feita':'faltou');
+  if(!c.dataExperiencia)c.dataExperiencia=crmHoje();
+  c.proximoFollowup=crmProximoFollowup(c);
+  if(!(await crmSave(c,false))){Object.assign(c,antes);return;}
+  await crmSaveInteracao({id:crypto.randomUUID(),contactoId:c.id,data:new Date().toISOString(),canal:'Presencial',nota:veio?'Compareceu à experiência':'Faltou à experiência',responsavel:c.responsavel||crmGetResp(),estadoNovo:c.estado});
+  if(veio){showToast('🏋️','Compareceu',c.nome+' · voltar a contactar '+crmFmtData(c.proximoFollowup)+' para a inscrição.','success',4000);crmAvisoTermo(c);}
+  else showToast('📞','Faltou à experiência',c.nome+' volta a aparecer para contactar a '+crmFmtData(c.proximoFollowup)+'.','warn',4500);
+  renderCRM();
+}
+
+// ── Faixa do topo: experiências + contactos de hoje ──
+function renderCRMHoje(){
+  const hoje=crmHoje();const el=document.getElementById('crm-hoje');
+  const lc=c=>c.lista==='leads'||c.lista==='instagram';
+  // Experiências de hoje e experiências passadas ainda sem presença confirmada
+  const exps=crmContactos.filter(c=>lc(c)&&c.dataExperiencia&&((c.dataExperiencia===hoje&&!['perdido','nao_contactar'].includes(c.estado))||(c.estado==='exp_marcada'&&c.dataExperiencia<hoje)))
+    .sort((a,b)=>a.dataExperiencia.localeCompare(b.dataExperiencia));
+  const idsExp=new Set(exps.map(c=>c.id));
+  const due=crmContactos.filter(c=>c.proximoFollowup&&c.proximoFollowup<=hoje&&!crmIsFinal(c)&&!idsExp.has(c.id)).sort((a,b)=>a.proximoFollowup.localeCompare(b.proximoFollowup));
+  let html='';
+  if(exps.length){
+    html+=`<div class="crm-hoje-titulo">🏋️ Experiências <span class="badge badge-in">${exps.length}</span></div><div class="crm-hoje-rows">`+exps.map(c=>{
+      const t=crmTermoDe(c);const passou=c.dataExperiencia<hoje;
+      const termo=c.estado==='faltou'?'':t?'<span class="crm-mini-ok">📝 Termo assinado</span>':`<button class="crm-btn-mini crm-btn-termo" onclick="event.stopPropagation();openTermo('${c.id}')">✍️ Assinar termo</button>`;
+      const pres=c.estado==='exp_marcada'?`<span class="crm-pres-q">Compareceu?</span><button class="crm-btn-mini crm-btn-sim" onclick="event.stopPropagation();crmPresenca('${c.id}',true)">✅ Sim</button><button class="crm-btn-mini crm-btn-nao" onclick="event.stopPropagation();crmPresenca('${c.id}',false)">❌ Não</button>`:`<span class="badge badge-${crmEstadoInfo(c.lista,c.estado).cor}">${escHtml(crmEstadoInfo(c.lista,c.estado).nome)}</span>`;
+      return `<div class="crm-hoje-row" onclick="openCRMFicha('${c.id}')"><div class="crm-hoje-info"><span class="crm-hoje-nome">${escHtml(c.nome)}</span><span class="crm-hoje-meta">${passou?'<span style="color:var(--danger)">Experiência '+crmTxtDias(crmDiasDesde(c.dataExperiencia))+' · falta confirmar</span>':'Experiência hoje'}</span></div><div class="crm-hoje-acoes">${termo}${pres}</div></div>`;
+    }).join('')+'</div>';
+  }
+  if(due.length){
+    const mostrar=crmHojeTodos?due:due.slice(0,8);
+    html+=`<div class="crm-hoje-titulo"${exps.length?' style="margin-top:18px"':''}>📞 Para contactar hoje <span class="badge badge-warning">${due.length}</span></div><div class="crm-hoje-rows">`+mostrar.map(c=>{
+      const atraso=crmDiasDesde(c.proximoFollowup);const e=crmEstadoInfo(c.lista,c.estado);
+      const temCanal=crmTelLimpo(c.telefone)||c.instagram;
+      return `<div class="crm-hoje-row" onclick="openCRMFicha('${c.id}')"><div class="crm-hoje-info"><span class="crm-hoje-nome">${escHtml(c.nome)} <span class="badge badge-${e.cor}">${escHtml(e.nome)}</span></span><span class="crm-hoje-meta">${CRM_LISTAS[c.lista].icon} ${escHtml(crmTxtUltimo(c))}${atraso>0?' · <span style="color:var(--danger)">atrasado '+atraso+(atraso===1?' dia':' dias')+'</span>':''}</span></div><div class="crm-hoje-acoes">${temCanal?`<button class="crm-btn-mini crm-btn-wa" onclick="event.stopPropagation();crmEnviarMensagem('${c.id}')">💬 ${crmTelLimpo(c.telefone)?'WhatsApp':'Copiar mensagem'}</button>`:''}<button class="crm-btn-mini" onclick="event.stopPropagation();crmContactadoRapido('${c.id}')">✓ Contactado</button></div></div>`;
+    }).join('')+'</div>'+(due.length>8?`<button class="crm-hoje-mais-btn" onclick="crmHojeTodos=!crmHojeTodos;renderCRMHoje()">${crmHojeTodos?'Mostrar menos':'Ver todos ('+due.length+')'}</button>`:'');
+  }
+  el.innerHTML=html||'<div class="crm-hoje-vazio">✅ Sem experiências nem follow-ups pendentes para hoje.</div>';
+}
+
+// ── Regras e mensagens (configuração) ──
+function openCRMRegras(){
+  const el=document.getElementById('crm-regras-lista');
+  el.innerHTML=Object.entries(CRM_LISTAS).map(([lk,lv])=>`<div class="crm-regras-grupo"><div class="section-title" style="margin:18px 0 10px">${lv.icon} ${escHtml(lv.nome)}</div>`+
+    lv.estados.filter(e=>!(CRM_FINAIS[lk]||[]).includes(e[0])).map(e=>{const r=crmRegra(lk,e[0]);const k=lk+':'+e[0];const so=e[0]==='exp_marcada';
+      return `<div class="crm-regra"><div class="crm-regra-top"><span class="badge badge-${e[2]}">${escHtml(e[1])}</span>${so?'<span class="crm-regra-dias-txt">Contactar no dia da experiência</span>':`<label class="crm-regra-dias-txt">Voltar a contactar ao fim de <input type="number" min="0" max="90" step="1" data-k="${k}" data-campo="dias" value="${r.dias}"> dias</label>`}</div><textarea rows="2" data-k="${k}" data-campo="msg">${escHtml(r.msg)}</textarea></div>`;}).join('')+'</div>').join('');
+  document.getElementById('crm-regras-modal').classList.add('open');
+}
+async function saveCRMRegras(){
+  const regras={};
+  document.querySelectorAll('#crm-regras-lista [data-k]').forEach(i=>{const k=i.dataset.k;regras[k]=regras[k]||{};if(i.dataset.campo==='dias'){const n=parseInt(i.value,10);regras[k].dias=Number.isFinite(n)&&n>=0?n:CRM_REGRAS_DEFAULT[k]?.dias??3;}else regras[k].msg=i.value.trim()||CRM_REGRAS_DEFAULT[k]?.msg||'';});
+  // Gravar a partir da configuração mais recente na base de dados (não apagar alterações feitas noutro dispositivo)
+  try{
+    const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();
+    let cfg=r.data&&r.data.config;if(typeof cfg==='string'){try{cfg=JSON.parse(cfg);}catch(e){cfg={};}}
+    cfg={...(cfg||{}),crmRegras:regras};
+    const u=await sb.from('gyms').update({config:cfg}).eq('id',GYM_ID);
+    if(u.error)throw new Error(u.error.message);
+    gymConfig={...(gymConfig||{}),crmRegras:regras};
+    closeModal('crm-regras-modal');showToast('✅','Regras guardadas','Os próximos follow-ups já seguem as novas regras.','success',3500);renderCRM();
+  }catch(e){showToast('⚠️','Erro ao guardar',e.message||'Tente de novo.','warn');}
+}
+function resetCRMRegras(){if(!confirm('Repor os dias e as mensagens originais?'))return;document.querySelectorAll('#crm-regras-lista [data-k]').forEach(i=>{const d=CRM_REGRAS_DEFAULT[i.dataset.k];if(!d)return;if(i.dataset.campo==='dias')i.value=d.dias;else i.value=d.msg;});}
+async function loadCRMRegras(){try{const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();let cfg=r.data&&r.data.config;if(typeof cfg==='string')cfg=JSON.parse(cfg);if(cfg&&cfg.crmRegras)gymConfig={...(gymConfig||{}),crmRegras:cfg.crmRegras};}catch(e){}}
 
 // ── PDF do termo assinado ──
 // Fonte Space Grotesk (a mesma do Staffa), só com os caracteres portugueses. Licença SIL Open Font License 1.1.
