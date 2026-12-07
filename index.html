@@ -784,7 +784,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 07-12-A</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 07-12-B</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -831,11 +831,11 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       </div>
     </div>
 
-    <div class="nav-group" id="group-comercial" style="display:none">
+    <div class="nav-group" id="group-comercial">
       <button class="nav-group-header" onclick="toggleNavGroup(this)"><span class="nav-group-icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="nav-group-header-label">KPIs</span><span class="nav-group-arrow">▾</span></button>
       <div class="nav-submenu">
-        <button class="nav-tab nav-subitem admin-only" id="nav-crm" onclick="showPage('crm',this)">CRM</button>
-        <button class="nav-tab nav-subitem admin-only" id="nav-kpis" onclick="showPage('kpis',this)">KPIs</button>
+        <button class="nav-tab nav-subitem" id="nav-crm" onclick="showPage('crm',this)">CRM</button>
+        <button class="nav-tab nav-subitem" id="nav-kpis" onclick="showPage('kpis',this)">KPIs</button>
       </div>
     </div>
 
@@ -5222,7 +5222,7 @@ async function clearData(){if(!confirm('⚠️ Apagar TODOS os dados? Irreversí
 // ══════════════════════════════════════════════════
 let pendingAdminTab=null;
 let pendingHyroxFilter=null;
-const PIN_GATED_PAGES=['admin','dashboard','hyrox','satisfacao','games','ergathlon','staff','avalstaff','crm','kpis'];
+const PIN_GATED_PAGES=['admin','dashboard','hyrox','satisfacao','games','ergathlon','staff','avalstaff'];
 function showPage(page,btn){if(PIN_GATED_PAGES.includes(page)&&!adminUnlocked){pendingPage=btn;document.getElementById('pin-input').value='';document.getElementById('pin-error').style.display='none';document.getElementById('pin-modal').classList.add('open');setTimeout(()=>document.getElementById('pin-input').focus(),100);return;}document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+page).classList.add('active');btn.classList.add('active');document.querySelectorAll('.nav-group').forEach(g=>g.classList.remove('has-active'));var _navGroup=btn.closest('.nav-group');if(_navGroup){_navGroup.classList.add('has-active');_navGroup.classList.add('open');}if(page==='admin')renderAdmin();if(page==='dashboard')renderDashboard();if(page==='eventos')renderEventos();if(page==='limpezas'){document.getElementById('limpeza-date').value=todayStr();renderLimpezas();}if(page==='substituicoes')renderSubstituicoes();if(page==='hyrox')renderHyroxAdmin();if(page==='satisfacao')renderSatisfacaoAdmin();if(page==='games')renderGamesAdmin();if(page==='ergathlon')renderErgathlonAdmin();if(page==='staff')renderStaffCoachSelect();if(page==='avalstaff')renderAvalStaffSelect();if(page==='crm')renderCRM();if(page==='kpis')renderKPIs();}
 
 function openHyroxFiltered(filterVal,btn){
