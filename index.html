@@ -751,6 +751,8 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
 .crm-regra textarea { width:100%; padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:inherit; font-size:.86rem; line-height:1.45; outline:none; resize:vertical; }
 .crm-regra textarea:focus, .crm-regra-dias-txt input:focus { border-color:var(--accent); }
 .crm-card-pres { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px; }
+  .kpi-nsem{margin-left:auto;width:auto;padding:6px 10px;font-size:.78rem;background:var(--card,#111);color:inherit;border:1px solid #333;border-radius:8px;text-transform:none;letter-spacing:0;font-family:inherit}
+  .kpi-folha{font-size:.66rem;color:#999;border:1px solid #444;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -784,7 +786,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 07-12-B</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 23-12-C</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1157,7 +1159,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <h1 style="font-family:'Space Grotesk',sans-serif;font-size:2.2rem;font-weight:900;text-transform:uppercase">CRM</h1>
       <p style="color:#888;font-size:.88rem;margin-top:4px">Leads, experiências, reativações e acompanhamento de novos clientes</p>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-secondary" onclick="openCRMRegras()" style="width:auto;margin:0;padding:11px 16px">⚙️ Regras e mensagens</button><button class="btn-add" onclick="openCRMNovo()">+ Novo contacto</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-secondary" onclick="openCRMRegras()" style="width:auto;margin:0;padding:11px 16px">⚙️ Regras e mensagens</button><button class="btn-secondary" onclick="document.getElementById('crm-import-file').click()" style="width:auto;margin:0;padding:11px 16px">📥 Importar</button><input type="file" id="crm-import-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="crmImportarFicheiro(this)"><button class="btn-add" onclick="openCRMNovo()">+ Novo contacto</button></div>
   </div>
   <div id="crm-banner" class="crm-banner" style="display:none">⚠️ As tabelas do CRM ainda não existem no Supabase. Corra uma vez o ficheiro <b>staffa-crm-tabelas.sql</b> no SQL Editor do Supabase e recarregue a página.</div>
   <div id="crm-hoje" class="crm-hoje"></div>
@@ -1188,7 +1190,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
   </div>
   <div id="kpi-banner" class="crm-banner" style="display:none">⚠️ As tabelas do CRM ainda não existem no Supabase. Corra uma vez o ficheiro <b>staffa-crm-tabelas.sql</b> no SQL Editor do Supabase e recarregue a página.</div>
 
-  <div class="section-title" style="margin-top:8px">Funil semanal</div>
+  <div class="section-title" style="margin-top:8px">Funil semanal <select id="kpi-nsemanas" onchange="renderKPIs()" class="kpi-nsem" aria-label="Número de semanas"><option value="8">Últimas 8 semanas</option><option value="13">Últimas 13 semanas</option><option value="26">Últimas 26 semanas</option><option value="52">Último ano</option></select></div>
   <div class="kpi-nota">Leads = contactos novos na lista de Leads + contactos do Instagram que responderam. Prospetos = experiências marcadas para essa semana. Convertidos = inscrições na semana. % de conversão = convertidos ÷ prospetos.</div>
   <div class="stats-row" id="kpi-funil-cards" style="margin-bottom:18px"></div>
   <div class="table-wrap"><table class="kpi-table"><thead><tr><th>Semana</th><th class="num">Leads</th><th class="num">Prospetos</th><th class="num">Convertidos</th><th>% Conversão</th><th class="num">Vendas €</th><th class="num">Msgs Instagram</th></tr></thead><tbody id="kpi-funil-body"></tbody></table></div>
@@ -2622,7 +2624,7 @@ function save(){}
 // ══════════════════════════════════════════════════
 // UTILS
 // ══════════════════════════════════════════════════
-function initials(n){return n.split(' ').map(x=>x[0]).join('').substring(0,2).toUpperCase();}
+function initials(n){return String(n||'?').trim().split(/\s+/).map(x=>x[0]||'').join('').substring(0,2).toUpperCase()||'?';}
 function todayStr(){return new Date().toISOString().split('T')[0];}
 function formatTime(iso){if(!iso)return'–';return new Date(iso).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});}
 function formatHours(ms){if(!ms||ms<=0)return'0h00m';const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return h+'h'+String(m).padStart(2,'0')+'m';}
@@ -2912,7 +2914,8 @@ function renderGrid(){
 // ══════════════════════════════════════════════════
 // QR / REGISTO
 // ══════════════════════════════════════════════════
-function openQR(coachId){
+function openQR(coachId){try{return openQRInner(coachId);}catch(e){console.error('openQR',e);picagemErro('abrir a picagem',coachId,e);}}
+function openQRInner(coachId){
   activeCoachId=coachId; tipoRegisto='normal';
   const coach=coaches.find(c=>c.id===coachId);
   const isIn=getStatus(coachId)==='in';
@@ -2930,7 +2933,9 @@ function openQR(coachId){
 }
 function selectTipo(tipo){tipoRegisto=tipo;document.getElementById('btn-tipo-normal').classList.toggle('active',tipo==='normal');document.getElementById('btn-tipo-sub').classList.toggle('active',tipo==='substituicao');document.getElementById('btn-tipo-hybrid').classList.toggle('active',tipo==='hybrid');document.getElementById('sub-fields').style.display=tipo==='substituicao'?'block':'none';}
 
-function confirmRegisto(){
+function confirmRegisto(){try{return confirmRegistoInner();}catch(e){console.error('confirmRegisto',e);picagemErro('registar',activeCoachId,e);}}
+function picagemErro(acao,coachId,e){const c=(coaches||[]).find(x=>x.id===coachId);showToast('⚠️','Erro ao '+acao+(c?' — '+c.name:''),'Mostre esta mensagem à gestão: '+((e&&e.message)||e),'danger',20000);}
+function confirmRegistoInner(){
   const coach=coaches.find(c=>c.id===activeCoachId);
   const isIn=getStatus(activeCoachId)==='in';
   const now=new Date().toISOString();
@@ -2992,12 +2997,13 @@ function confirmRegisto(){
     }
   }
 
+  // Gravar primeiro a entrada (antes de redesenhar o ecrã, para um erro de ecrã nunca impedir a picagem)
+  if(!isIn){const lastRecord=records[records.length-1];if(lastRecord)saveRecord(lastRecord).catch(console.error);}
   resultDiv.style.display='block';
   document.getElementById('modal-coach-status').textContent='Ponto registado com sucesso ✓';
-  renderGrid(); renderAdmin(); checkAutoNotifs();
-
-  // Save new entry record
-  if(!isIn){const lastRecord=records[records.length-1];if(lastRecord)saveRecord(lastRecord).catch(console.error);}
+  try{renderGrid();}catch(e){console.error('renderGrid',e);picagemErro('atualizar os cartões',activeCoachId,e);}
+  try{renderAdmin();}catch(e){console.error('renderAdmin',e);}
+  try{checkAutoNotifs();}catch(e){console.error('checkAutoNotifs',e);}
   // Save auto-falta for substituicao
   if(tipoRegisto==='substituicao'){const newFalta=faltas[faltas.length-1];if(newFalta&&newFalta.auto)saveFalta(newFalta).catch(console.error);}
 }
@@ -6231,7 +6237,9 @@ async function deleteCRMContacto(){
 
 // ── KPIs ──
 function kpiFunilSemana(inicio){
-  const fim=crmAddDias(inicio,6);const dentro=x=>!!x&&x>=inicio&&x<=fim;
+  const fim=crmAddDias(inicio,6);
+  const h=((gymConfig||{}).kpiHistorico||{})[inicio];
+  if(h&&inicio<crmSemanaInicio(crmHoje())){const ig=crmContactos.filter(c=>c.lista==='instagram'&&(x=>!!x&&x>=inicio&&x<=fim)(crmDataLocal(c.createdAt))).length;return{inicio,fim,leads:h.leads||0,prosp:h.prosp||0,conv:h.conv||0,taxa:h.prosp?(h.conv||0)/h.prosp*100:null,vendas:h.vendas||0,ig,folha:true};}const dentro=x=>!!x&&x>=inicio&&x<=fim;
   const lc=crmContactos.filter(c=>c.lista==='leads'||c.lista==='instagram');
   const leads=lc.filter(c=>dentro(crmDataLocal(c.createdAt))&&(c.lista==='leads'||CRM_IG_RESPONDEU.includes(c.estado))).length;
   const prosp=lc.filter(c=>dentro(c.dataExperiencia)).length;
@@ -6264,7 +6272,7 @@ function renderKPIs(){
   document.getElementById('kpi-banner').style.display=crmTablesOk?'none':'block';
   const mesEl=document.getElementById('kpi-mes');if(!mesEl.value)mesEl.value=crmHoje().slice(0,7);const mes=mesEl.value;
   // Funil: últimas 8 semanas (segunda a domingo)
-  const ini=crmSemanaInicio(crmHoje());const semanas=[];for(let i=7;i>=0;i--)semanas.push(kpiFunilSemana(crmAddDias(ini,-7*i)));
+  const ini=crmSemanaInicio(crmHoje());const semanas=[];const nSem=parseInt((document.getElementById('kpi-nsemanas')||{}).value,10)||8;for(let i=nSem-1;i>=0;i--)semanas.push(kpiFunilSemana(crmAddDias(ini,-7*i)));
   const at=semanas[semanas.length-1],ant=semanas[semanas.length-2];
   const delta=(a,b)=>{if(b==null)return '';const d=a-b;return d===0?'= semana passada':(d>0?'+':'')+d+' vs semana passada';};
   document.getElementById('kpi-funil-cards').innerHTML=
@@ -6274,7 +6282,7 @@ function renderKPIs(){
     kpiCard('% Conversão',crmFmtPct(at.taxa),'',ant.taxa!=null?'semana passada: '+crmFmtPct(ant.taxa):'')+
     kpiCard('Vendas',crmFmtEuro(at.vendas),'green','');
   const lbl=s=>{const a=new Date(s.inicio+'T12:00:00'),b=new Date(s.fim+'T12:00:00');return 'S'+getWeekNumber(a)+' · '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+CRM_MESES[a.getMonth()]:'')+'–'+crmFmtData(s.fim);};
-  document.getElementById('kpi-funil-body').innerHTML=semanas.slice().reverse().map((s,i)=>`<tr class="${i===0?'kpi-atual':''}"><td>${lbl(s)}${i===0?' <span class="badge badge-in">atual</span>':''}</td><td class="num">${s.leads}</td><td class="num">${s.prosp}</td><td class="num">${s.conv}</td><td><span class="kpi-bar"><span style="width:${Math.min(100,s.taxa||0)}%"></span></span>${crmFmtPct(s.taxa)}</td><td class="num">${crmFmtEuro(s.vendas)}</td><td class="num">${s.ig}</td></tr>`).join('');
+  document.getElementById('kpi-funil-body').innerHTML=semanas.slice().reverse().map((s,i)=>`<tr class="${i===0?'kpi-atual':''}"><td>${lbl(s)}${i===0?' <span class="badge badge-in">atual</span>':''}${s.folha?' <span class="kpi-folha" title="Números da folha antiga do CRM">folha</span>':''}</td><td class="num">${s.leads}</td><td class="num">${s.prosp}</td><td class="num">${s.conv}</td><td><span class="kpi-bar"><span style="width:${Math.min(100,s.taxa||0)}%"></span></span>${crmFmtPct(s.taxa)}</td><td class="num">${crmFmtEuro(s.vendas)}</td><td class="num">${s.ig}</td></tr>`).join('');
   // Retenção: 6 meses até ao mês escolhido
   const meses=[];for(let i=5;i>=0;i--){const d=new Date(mes+'-15T12:00:00');d.setMonth(d.getMonth()-i);meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}
   const rm=kpiRetencaoMes(mes);
@@ -6321,7 +6329,7 @@ let crmTermos=[],crmTermosOk=true,termoContactoId=null;
 function termoDMY(ds){if(!ds)return '';const [y,m,d]=ds.split('-');return d+'/'+m+'/'+y;}
 function termoIdade(ds){if(!ds)return null;const n=new Date(ds+'T12:00:00'),h=new Date();let a=h.getFullYear()-n.getFullYear();if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate()))a--;return a;}
 function crmTermoDe(c){if(!c)return null;const porId=id=>crmTermos.filter(t=>t.contactoId===id).sort((a,b)=>String(b.assinadoEm).localeCompare(String(a.assinadoEm)))[0];return porId(c.id)||(c.contactoOrigemId?porId(c.contactoOrigemId):null)||null;}
-function crmPrecisaTermo(c){return ['leads','instagram'].includes(c.lista)&&['exp_marcada','exp_feita','inscrito'].includes(c.estado);}
+function crmPrecisaTermo(c){if(/(^|\n)Importado de /.test(c.notas||''))return false;return ['leads','instagram'].includes(c.lista)&&['exp_marcada','exp_feita','inscrito'].includes(c.estado);}
 
 async function loadTermos(){
   try{
@@ -6516,6 +6524,84 @@ async function crmPresenca(cid,veio){
 }
 
 // ── Faixa do topo: experiências + contactos de hoje ──
+// ── Importar contactos de um Excel (ex.: a folha antiga do CRM) ──
+// Colunas: Lista | Nome | Telemóvel | Email | Instagram | Origem | Estado | Data da experiência | Data de inscrição | Data de entrada | Notas
+function crmImpNorm(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+function crmImpData(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date&&!isNaN(v))return crmDataStr(new Date(v.getTime()+12*3600e3));
+  if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5)+12*3600e3);return isNaN(d)?'':crmDataStr(d);}
+  const m=String(v).match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+  const m2=String(v).match(/(\d{4})-(\d{2})-(\d{2})/);return m2?m2[0]:'';
+}
+function crmImpChave(lista,tel,ig,email,nome){
+  const t=String(tel||'').replace(/\D/g,'');
+  if(t.length>=9)return lista+'|t|'+t.slice(-9);
+  if(ig)return lista+'|i|'+crmImpNorm(ig).replace(/^@/,'');
+  if(email)return lista+'|e|'+crmImpNorm(email);
+  return lista+'|n|'+crmImpNorm(nome);
+}
+async function crmImportarFicheiro(input){
+  const f=input.files&&input.files[0];input.value='';if(!f)return;
+  if(!crmTablesOk){showToast('⚠️','CRM sem tabelas','Corra primeiro o SQL do CRM no Supabase.','warn');return;}
+  let linhas,wbImp;
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});wbImp=wb;const ws=wb.Sheets[wb.SheetNames[0]];linhas=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});}
+  catch(e){showToast('⚠️','Não consegui ler o ficheiro','Use um Excel (.xlsx) ou CSV.','warn');return;}
+  if(!linhas.length){showToast('⚠️','Ficheiro vazio','','warn');return;}
+  const cab=linhas[0].map(crmImpNorm);
+  const col=(...nomes)=>cab.findIndex(h=>nomes.some(n=>h.startsWith(n)));
+  const C={lista:col('lista'),nome:col('nome'),tel:col('telemovel','telefone','numero'),email:col('email','e-mail'),ig:col('instagram'),origem:col('origem'),estado:col('estado'),exp:col('data da experiencia','data experiencia'),conv:col('data de inscricao','data de reativacao','data de conversao'),criado:col('data de entrada','data de contacto'),notas:col('notas','feedback','observacoes')};
+  if(C.nome<0||C.lista<0){showToast('⚠️','Faltam colunas','O ficheiro precisa pelo menos das colunas Lista e Nome.','warn');return;}
+  const listaDe=v=>{const x=crmImpNorm(v);return Object.keys(CRM_LISTAS).find(k=>k===x||crmImpNorm(CRM_LISTAS[k].nome)===x||(k==='inativos'&&x.includes('inativ'))||(k==='novos'&&x.includes('novos'))||(k==='leads'&&x.startsWith('lead')))||'';};
+  const estadoDe=(lista,v)=>{const x=crmImpNorm(v);const e=CRM_LISTAS[lista].estados.find(e=>e[0]===x||crmImpNorm(e[1])===x);return e?e[0]:CRM_LISTAS[lista].estados[0][0];};
+  const existentes=new Set(crmContactos.map(c=>crmImpChave(c.lista,c.telefone,c.instagram,c.email,c.nome)));
+  const novos=[],porLista={};let repetidos=0,invalidos=0;
+  for(const r of linhas.slice(1)){
+    const g=i=>i>=0?r[i]:'';
+    const nome=String(g(C.nome)||'').trim();const lista=listaDe(g(C.lista));
+    if(!nome||!lista){if(r.some(v=>v!==''))invalidos++;continue;}
+    const ig=String(g(C.ig)||'').trim().replace(/^@/,'');
+    const tel=String(g(C.tel)||'').trim(),email=String(g(C.email)||'').trim();
+    const k=crmImpChave(lista,tel,ig,email,nome);
+    if(existentes.has(k)){repetidos++;continue;}
+    existentes.add(k);
+    const criado=crmImpData(g(C.criado))||crmImpData(g(C.exp))||crmImpData(g(C.conv));
+    const notas=String(g(C.notas)||'').trim();
+    novos.push({id:crypto.randomUUID(),lista,nome,telefone:tel,email,instagram:ig,origem:String(g(C.origem)||'').trim(),estado:estadoDe(lista,g(C.estado)),responsavel:'',
+      dataExperiencia:crmImpData(g(C.exp)),dataConversao:crmImpData(g(C.conv)),valor:null,proximoFollowup:'',
+      notas:(notas?notas+'\n':'')+'Importado de '+f.name.replace(/\.[^.]+$/,'')+' a '+crmFmtData(crmHoje())+'.',contactoOrigemId:null,
+      createdAt:criado?new Date(criado+'T12:00:00').toISOString():new Date().toISOString()});
+    porLista[lista]=(porLista[lista]||0)+1;
+  }
+  // Folha "Semanas" (opcional): números semanais antigos → histórico dos KPIs
+  const hist={};
+  const wsS=wbImp.Sheets[wbImp.SheetNames.find(n=>crmImpNorm(n)==='semanas')];
+  if(wsS){const ls=XLSX.utils.sheet_to_json(wsS,{header:1,raw:true,defval:''});const cs=(ls[0]||[]).map(crmImpNorm);const ci=(...n)=>cs.findIndex(h=>n.some(x=>h.startsWith(x)));
+    const I={ini:ci('inicio'),l:ci('leads'),p:ci('prospetos'),c:ci('convertidos'),v:ci('vendas')};
+    for(const r of ls.slice(1)){const d=crmImpData(r[I.ini]);if(!d)continue;const ini=crmSemanaInicio(d);const n=i=>i>=0&&r[i]!==''&&!isNaN(parseFloat(r[i]))?parseFloat(r[i]):null;
+      hist[ini]={leads:n(I.l)||0,prosp:n(I.p)||0,conv:n(I.c)||0,vendas:n(I.v)};}}
+  const nHist=Object.keys(hist).length;
+  if(!novos.length&&!nHist){showToast('ℹ️','Nada para importar',repetidos?repetidos+' contactos já estavam no CRM.':'Não encontrei contactos no ficheiro.','info');return;}
+  const resumo=Object.keys(CRM_LISTAS).filter(k=>porLista[k]).map(k=>'• '+CRM_LISTAS[k].nome+': '+porLista[k]).join('\n');
+  if(!confirm('Importar '+novos.length+' contactos para o CRM?\n\n'+resumo+(nHist?'\n• Histórico semanal dos KPIs: '+nHist+' semanas':'')+(repetidos?'\n\n'+repetidos+' já existiam no CRM e vão ser ignorados.':'')+(invalidos?'\n'+invalidos+' linhas sem nome ou lista vão ser ignoradas.':'')+'\n\nNão é criado nenhum follow-up automático.'))return;
+  showToast('⏳','A importar…',novos.length+' contactos','info',3000);
+  if(nHist){
+    try{const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();let cfg=r.data&&r.data.config;if(typeof cfg==='string'){try{cfg=JSON.parse(cfg);}catch(e){cfg={};}}
+      const kh={...((cfg||{}).kpiHistorico||{}),...hist};cfg={...(cfg||{}),kpiHistorico:kh};
+      const u=await sb.from('gyms').update({config:cfg}).eq('id',GYM_ID);if(u.error)throw new Error(u.error.message);
+      gymConfig={...(gymConfig||{}),kpiHistorico:kh};
+    }catch(e){showToast('⚠️','Histórico semanal não foi gravado',e.message||'Tente de novo.','warn',9000);}
+  }
+  let ok=0;
+  for(let i=0;i<novos.length;i+=200){
+    const lote=novos.slice(i,i+200);
+    const res=await sb.from('crm_contactos').insert(lote.map(c=>({...crmRow(c),created_at:c.createdAt})));
+    if(res.error){showToast('⚠️','Erro a importar',(ok?ok+' contactos já entraram. ':'')+(res.error.message||'Tente de novo.'),'warn',9000);break;}
+    ok+=lote.length;crmContactos.push(...lote);
+  }
+  renderCRM();
+  if(ok===novos.length)showToast('✅','Importação concluída',(ok?ok+' contactos adicionados ao CRM':'Contactos já estavam no CRM')+(nHist?' · '+nHist+' semanas no histórico dos KPIs':'')+'.','success');
+}
 function renderCRMHoje(){
   const hoje=crmHoje();const el=document.getElementById('crm-hoje');
   const lc=c=>c.lista==='leads'||c.lista==='instagram';
@@ -6567,7 +6653,7 @@ async function saveCRMRegras(){
   }catch(e){showToast('⚠️','Erro ao guardar',e.message||'Tente de novo.','warn');}
 }
 function resetCRMRegras(){if(!confirm('Repor os dias e as mensagens originais?'))return;document.querySelectorAll('#crm-regras-lista [data-k]').forEach(i=>{const d=CRM_REGRAS_DEFAULT[i.dataset.k];if(!d)return;if(i.dataset.campo==='dias')i.value=d.dias;else i.value=d.msg;});}
-async function loadCRMRegras(){try{const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();let cfg=r.data&&r.data.config;if(typeof cfg==='string')cfg=JSON.parse(cfg);if(cfg&&cfg.crmRegras)gymConfig={...(gymConfig||{}),crmRegras:cfg.crmRegras};}catch(e){}}
+async function loadCRMRegras(){try{const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();let cfg=r.data&&r.data.config;if(typeof cfg==='string')cfg=JSON.parse(cfg);if(cfg&&cfg.crmRegras)gymConfig={...(gymConfig||{}),crmRegras:cfg.crmRegras};if(cfg&&cfg.kpiHistorico)gymConfig={...(gymConfig||{}),kpiHistorico:cfg.kpiHistorico};}catch(e){}}
 
 // ── PDF do termo assinado ──
 // Fonte Space Grotesk (a mesma do Staffa), só com os caracteres portugueses. Licença SIL Open Font License 1.1.
