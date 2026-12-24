@@ -753,6 +753,16 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
 .crm-card-pres { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:2px; }
   .kpi-nsem{margin-left:auto;width:auto;padding:6px 10px;font-size:.78rem;background:var(--card,#111);color:inherit;border:1px solid #333;border-radius:8px;text-transform:none;letter-spacing:0;font-family:inherit}
   .kpi-folha{font-size:.66rem;color:#999;border:1px solid #444;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+  @keyframes crmPisca{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes crmPiscaBorda{0%,100%{box-shadow:0 0 0 0 rgba(255,159,28,0)}50%{box-shadow:0 0 0 3px rgba(255,159,28,.55)}}
+  .crm-pisca{animation:crmPisca 1.1s ease-in-out infinite}
+  .crm-pisca-borda{animation:crmPiscaBorda 1.4s ease-in-out infinite}
+  .crm-falta-termo{color:var(--warning,#ff9f1c);font-weight:700}
+  .crm-nav-alerta{color:var(--warning,#ff9f1c);font-weight:700;font-size:.8em;margin-left:4px}
+  @media (prefers-reduced-motion:reduce){.crm-pisca,.crm-pisca-borda{animation:none}}
+  .crm-data-hora{display:flex;gap:8px}.crm-data-hora input[type=date]{flex:1.4;min-width:0}.crm-data-hora input[type=time]{flex:1;min-width:0}
+  .crm-ano{width:auto;flex:0 0 auto;padding:10px 12px;border-radius:10px;background:var(--card,#111);color:inherit;border:1px solid #333;font-family:inherit}
+  .termo-envio-box{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--success,#2ecc71);border-radius:12px;margin-bottom:12px;background:rgba(46,204,113,.08)}
 </style>
 </head>
 <body>
@@ -786,7 +796,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="login-loading" id="login-loading-pin" style="display:none"><div class="login-spinner"></div> A verificar...</div>
     </div>
   </div>
-  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 23-12-C</div>
+  <div style="color:var(--muted);font-size:.72rem;font-family:'DM Mono',monospace;margin-top:20px">Powered by Staffa · v2.0 · build 24-12-B</div>
 </div>
 
 <!-- NETWORK STATUS -->
@@ -1170,7 +1180,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
     <button class="admin-tab" data-lista="novos" onclick="crmSetLista('novos')">🌱 Novos clientes <span class="crm-tab-ct" id="crm-count-novos">0</span></button>
   </div>
   <div class="crm-toolbar">
-    <input id="crm-search" class="crm-search" type="search" placeholder="Pesquisar nome, telemóvel, Instagram, notas…" oninput="crmPesquisa=this.value;renderCRMLista()">
+    <select id="crm-ano" class="crm-ano" onchange="crmAno=this.value;renderCRMFiltros();renderCRMLista()" aria-label="Ano"></select><input id="crm-search" class="crm-search" type="search" placeholder="Pesquisar nome, telemóvel, Instagram, notas…" oninput="crmPesquisa=this.value;renderCRMLista()">
   </div>
   <div id="crm-filtros" class="crm-filtros"></div>
   <div id="crm-lista" class="crm-lista"></div>
@@ -2165,7 +2175,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
       <div class="form-group"><label for="crm-f-origem" id="crm-f-origem-label">Origem</label><select id="crm-f-origem"></select></div>
       <div class="form-group"><label for="crm-f-resp">Responsável</label><select id="crm-f-resp"></select></div>
       <div class="form-group"><label for="crm-f-followup">Próximo follow-up</label><input id="crm-f-followup" type="date"></div>
-      <div class="form-group" id="crm-f-exp-wrap"><label for="crm-f-exp">Data da experiência</label><input id="crm-f-exp" type="date" onchange="if(document.getElementById('crm-f-estado').value==='exp_marcada')crmOnEstadoChange()"></div>
+      <div class="form-group" id="crm-f-exp-wrap"><label for="crm-f-exp">Data da experiência</label><div class="crm-data-hora"><input id="crm-f-exp" type="date" onchange="if(document.getElementById('crm-f-estado').value==='exp_marcada')crmOnEstadoChange()"><input id="crm-f-hora" type="time" step="900" aria-label="Hora da aula" title="Hora da aula"></div></div>
       <div class="form-group" id="crm-f-conv-wrap"><label for="crm-f-conv" id="crm-f-conv-label">Data de inscrição</label><input id="crm-f-conv" type="date"></div>
       <div class="form-group" id="crm-f-valor-wrap"><label for="crm-f-valor">Mensalidade (€)</label><input id="crm-f-valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 59.90"></div>
       <div class="form-group crm-span2"><label for="crm-f-notas">Notas</label><textarea id="crm-f-notas" rows="3"></textarea></div>
@@ -2173,7 +2183,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
     <button class="btn-scan" onclick="saveCRMFicha()">Guardar</button>
 
     <div id="crm-registo-wrap">
-      <div id="crm-termo-box"></div>
+      <div id="termo-envio"></div><div id="crm-termo-box"></div>
       <div class="section-title" style="margin:26px 0 12px">Registar contacto</div>
       <div class="crm-form">
         <div class="form-group"><label for="crm-i-canal">Canal</label><select id="crm-i-canal"></select></div>
@@ -2200,7 +2210,7 @@ body { max-width:100%; overflow-x:clip; overflow-y:visible; height:auto; touch-a
     </div>
     <div class="crm-form">
       <div class="form-group crm-span2"><label for="termo-nome">Nome completo *</label><input id="termo-nome" type="text" autocomplete="off" oninput="termoAtualizar()"></div>
-      <div class="form-group"><label for="termo-cc">Nº de CC *</label><input id="termo-cc" type="text" autocomplete="off" autocapitalize="characters" oninput="termoAtualizar()"></div>
+      <div class="form-group"><label for="termo-cc">Nº de CC</label><input id="termo-cc" type="text" autocomplete="off" autocapitalize="characters" oninput="termoAtualizar()"></div>
       <div class="form-group"><label for="termo-nasc">Data de nascimento *</label><input id="termo-nasc" type="date" onchange="termoAtualizar()" oninput="termoAtualizar()"></div>
       <div class="form-group"><label for="termo-email">Email</label><input id="termo-email" type="email" autocomplete="off" autocapitalize="off" oninput="termoAtualizar()"></div>
       <div class="form-group"><label for="termo-tel">Telemóvel *</label><input id="termo-tel" type="tel" inputmode="tel" autocomplete="off" oninput="termoAtualizar()"></div>
@@ -2497,6 +2507,7 @@ async function loginWithGym(gym) {
   document.getElementById('login-screen').classList.add('hidden');
   renderGrid(); checkAutoNotifs();
   setInterval(checkAutoNotifs,5*60*1000);
+  setInterval(()=>{try{crmAvisosExperiencias();}catch(e){console.error(e);}},60*1000);
   setInterval(syncData,30*1000);
 }
 
@@ -5971,7 +5982,7 @@ const CRM_ORIGENS=['Instagram','Facebook','Recomendação','Passagem na rua','Si
 const CRM_SITUACOES=['Faltoso','Inativo','Cancelou','Congelou'];
 const CRM_CANAIS=['WhatsApp','Telefone','Instagram','Presencial','Email','SMS'];
 const CRM_CANAL_AUTO='Atualização';
-let crmContactos=[],crmInteracoes=[],crmRetencao=[],crmTablesOk=true;
+let crmContactos=[],crmInteracoes=[],crmRetencao=[],crmTablesOk=true,crmTemHora=false;
 let crmLista='leads',crmFiltroEstado='',crmPesquisa='',crmEditId=null;
 
 // ── Datas (sempre na hora local, nunca em UTC) ──
@@ -6005,18 +6016,20 @@ async function loadCRM(){
     ]);
     if(c.error){crmTablesOk=false;return;}
     crmTablesOk=true;
-    crmContactos=(c.data||[]).map(x=>({id:x.id,lista:x.lista,nome:x.nome,telefone:x.telefone||'',email:x.email||'',instagram:x.instagram||'',origem:x.origem||'',estado:x.estado,responsavel:x.responsavel||'',dataExperiencia:x.data_experiencia||'',dataConversao:x.data_conversao||'',valor:x.valor!=null?parseFloat(x.valor):null,proximoFollowup:x.proximo_followup||'',notas:x.notas||'',contactoOrigemId:x.contacto_origem_id||null,createdAt:x.created_at,updatedAt:x.updated_at}));
+    try{const ph=await sb.from('crm_contactos').select('id,hora_experiencia').eq('id','00000000-0000-0000-0000-000000000000');crmTemHora=!ph.error;}catch(e){crmTemHora=false;}
+    crmContactos=(c.data||[]).map(x=>({id:x.id,lista:x.lista,nome:x.nome,telefone:x.telefone||'',email:x.email||'',instagram:x.instagram||'',origem:x.origem||'',estado:x.estado,responsavel:x.responsavel||'',dataExperiencia:x.data_experiencia||'',horaExperiencia:x.hora_experiencia?String(x.hora_experiencia).slice(0,5):'',dataConversao:x.data_conversao||'',valor:x.valor!=null?parseFloat(x.valor):null,proximoFollowup:x.proximo_followup||'',notas:x.notas||'',contactoOrigemId:x.contacto_origem_id||null,createdAt:x.created_at,updatedAt:x.updated_at}));
     crmInteracoes=(i.data||[]).map(x=>({id:x.id,contactoId:x.contacto_id,data:x.data,canal:x.canal||'',nota:x.nota||'',responsavel:x.responsavel||'',estadoNovo:x.estado_novo||''}));
     crmRetencao=(r.data||[]).map(x=>({mes:x.mes,ativos:x.ativos,cancelamentos:x.cancelamentos,congelamentos:x.congelamentos,notas:x.notas||''}));
     await loadTermos();
     await loadCRMRegras();
+    setTimeout(()=>{try{crmAvisosExperiencias();crmAtualizarMenu();}catch(e){console.error(e);}},1500);
     // Atualizar o ecrã aberto (sem interromper quem está a escrever)
     const crmPage=document.getElementById('page-crm'),kpiPage=document.getElementById('page-kpis');
     if(crmPage&&crmPage.classList.contains('active')&&!document.getElementById('crm-modal').classList.contains('open'))renderCRM();
     if(kpiPage&&kpiPage.classList.contains('active')&&!kpiPage.contains(document.activeElement))renderKPIs();
   }catch(e){console.error('Erro ao carregar CRM:',e);}
 }
-function crmRow(c){return{id:c.id,gym_id:GYM_ID,lista:c.lista,nome:c.nome,telefone:c.telefone||null,email:c.email||null,instagram:c.instagram||null,origem:c.origem||null,estado:c.estado,responsavel:c.responsavel||null,data_experiencia:c.dataExperiencia||null,data_conversao:c.dataConversao||null,valor:(c.valor!=null&&!isNaN(c.valor))?c.valor:null,proximo_followup:c.proximoFollowup||null,notas:c.notas||null,contacto_origem_id:c.contactoOrigemId||null,updated_at:new Date().toISOString()};}
+function crmRow(c){return{id:c.id,gym_id:GYM_ID,lista:c.lista,nome:c.nome,telefone:c.telefone||null,email:c.email||null,instagram:c.instagram||null,origem:c.origem||null,estado:c.estado,responsavel:c.responsavel||null,data_experiencia:c.dataExperiencia||null,...(crmTemHora?{hora_experiencia:c.horaExperiencia||null}:{}),data_conversao:c.dataConversao||null,valor:(c.valor!=null&&!isNaN(c.valor))?c.valor:null,proximo_followup:c.proximoFollowup||null,notas:c.notas||null,contacto_origem_id:c.contactoOrigemId||null,updated_at:new Date().toISOString()};}
 async function crmSave(c,isNew){
   if(!crmTablesOk){showToast('⚠️','CRM sem tabelas','Corra primeiro o SQL do CRM no Supabase.','warn');return false;}
   const row=crmRow(c);if(isNew)row.created_at=c.createdAt;
@@ -6047,27 +6060,31 @@ async function crmCriarNovoCliente(c){
 }
 
 // ── Página CRM ──
+let crmAno=String(new Date().getFullYear());
+function crmAnoDe(c){const d=c.lista==='novos'?(c.dataConversao||crmDataLocal(c.createdAt)):(c.dataExperiencia||c.dataConversao||crmDataLocal(c.createdAt));return String(d||'').slice(0,4);}
+function crmDoAno(arr){return crmAno?arr.filter(c=>crmAnoDe(c)===crmAno):arr;}
+function renderCRMAnos(){const el=document.getElementById('crm-ano');if(!el)return;const atual=String(new Date().getFullYear());const anos=[...new Set([atual,...crmContactos.map(crmAnoDe).filter(Boolean)])].sort().reverse();if(crmAno&&!anos.includes(crmAno))crmAno=atual;el.innerHTML=anos.map(a=>`<option value="${a}"${a===crmAno?' selected':''}>${a}</option>`).join('')+`<option value=""${crmAno===''?' selected':''}>Todos os anos</option>`;}
 function crmSetLista(l){crmLista=l;crmFiltroEstado='';renderCRM();}
 function crmSetFiltro(f){crmFiltroEstado=f;renderCRMFiltros();renderCRMLista();}
 function renderCRM(){
   document.getElementById('crm-banner').style.display=crmTablesOk?'none':'block';
   Object.keys(CRM_LISTAS).forEach(k=>{const el=document.getElementById('crm-count-'+k);if(el)el.textContent=crmContactos.filter(c=>c.lista===k&&!crmIsFinal(c)).length;});
   document.querySelectorAll('#crm-tabs .admin-tab').forEach(b=>b.classList.toggle('active',b.dataset.lista===crmLista));
-  renderCRMHoje();renderCRMFiltros();renderCRMLista();
+  crmAtualizarMenu();renderCRMHoje();renderCRMAnos();renderCRMFiltros();renderCRMLista();
 }
 function renderCRMFiltros(){
-  const doLista=crmContactos.filter(c=>c.lista===crmLista);
-  const chips=[['','Em curso',doLista.filter(c=>!crmIsFinal(c)).length],...CRM_LISTAS[crmLista].estados.map(e=>[e[0],e[1],doLista.filter(c=>c.estado===e[0]).length]),['*','Todos',doLista.length]];
+  const doLista=crmDoAno(crmContactos.filter(c=>c.lista===crmLista));
+  const chips=[['','Em aberto',doLista.filter(c=>!crmIsFinal(c)).length],...CRM_LISTAS[crmLista].estados.map(e=>[e[0],e[1],doLista.filter(c=>c.estado===e[0]).length]),['*','Todos',doLista.length]];
   document.getElementById('crm-filtros').innerHTML=chips.map(([id,n,ct])=>`<button class="coach-filter-btn${crmFiltroEstado===id?' active':''}" onclick="crmSetFiltro('${id}')">${escHtml(n)}<span class="crm-chip-ct">${ct}</span></button>`).join('');
 }
 function renderCRMLista(){
   const hoje=crmHoje();const q=crmPesquisa.trim().toLowerCase();
-  let arr=crmContactos.filter(c=>c.lista===crmLista);
+  let arr=crmDoAno(crmContactos.filter(c=>c.lista===crmLista));
   if(crmFiltroEstado==='')arr=arr.filter(c=>!crmIsFinal(c));else if(crmFiltroEstado!=='*')arr=arr.filter(c=>c.estado===crmFiltroEstado);
   if(q)arr=arr.filter(c=>[c.nome,c.telefone,c.email,c.instagram,c.notas,c.origem].some(v=>String(v||'').toLowerCase().includes(q)));
   arr.sort((a,b)=>{const fa=a.proximoFollowup||'9999',fb=b.proximoFollowup||'9999';if(fa!==fb)return fa.localeCompare(fb);return String(b.createdAt||'').localeCompare(String(a.createdAt||''));});
   const el=document.getElementById('crm-lista');
-  if(!arr.length){el.innerHTML=`<div class="crm-vazio">${crmContactos.some(c=>c.lista===crmLista)?'Nenhum contacto com este filtro.':'Ainda não há contactos nesta lista. Toque em <b>+ Novo contacto</b> para começar.'}</div>`;return;}
+  if(!arr.length){el.innerHTML=`<div class="crm-vazio">${crmContactos.some(c=>c.lista===crmLista)?'Nenhum contacto com este filtro'+(crmAno?' em '+crmAno:'')+'.':'Ainda não há contactos nesta lista. Toque em <b>+ Novo contacto</b> para começar.'}</div>`;return;}
   el.innerHTML=arr.map(c=>crmCard(c,hoje)).join('');
 }
 function crmCard(c,hoje){
@@ -6078,10 +6095,10 @@ function crmCard(c,hoje){
   if(c.proximoFollowup){if(c.proximoFollowup<hoje)fu=`<span class="crm-fu atrasado">⏰ ${crmFmtData(c.proximoFollowup)}</span>`;else if(c.proximoFollowup===hoje)fu='<span class="crm-fu hoje">⏰ Hoje</span>';else fu=`<span class="crm-fu">⏰ ${crmFmtData(c.proximoFollowup)}</span>`;}
   const meta=[c.origem,crmNomeResp(c.responsavel)].filter(Boolean).map(escHtml).join(' · ');
   const extra=[];
-  if(c.dataExperiencia&&['exp_marcada','exp_feita'].includes(c.estado))extra.push('🏋️ Experiência '+crmFmtData(c.dataExperiencia));
+  if(c.dataExperiencia&&['exp_marcada','exp_feita'].includes(c.estado))extra.push('🏋️ Experiência '+crmFmtData(c.dataExperiencia)+(c.horaExperiencia?' às '+c.horaExperiencia:''));
   if(c.dataConversao&&c.estado===CRM_CONVERSAO[c.lista])extra.push('✅ '+crmFmtData(c.dataConversao)+(c.valor?' · '+crmFmtEuro(c.valor):''));
   if(c.instagram)extra.push(escHtml('@'+c.instagram.replace(/^@/,'')));
-  if(crmPrecisaTermo(c))extra.push(crmTermoDe(c)?'<span style="color:var(--success)">📝 Termo assinado</span>':'<span style="color:var(--warning)">✍️ Termo por assinar</span>');
+  if(crmPrecisaTermo(c))extra.push(crmTermoDe(c)?'<span style="color:var(--success)">📝 Termo assinado</span>':'<span class="crm-pisca crm-falta-termo">✍️ Termo por assinar</span>');
   return `<div class="crm-card" onclick="openCRMFicha('${c.id}')">
     <div class="crm-card-top"><div class="crm-card-nome">${escHtml(c.nome)}</div><span class="badge badge-${e.cor}">${escHtml(e.nome)}</span></div>
     ${meta?`<div class="crm-card-meta">${meta}</div>`:''}
@@ -6128,7 +6145,7 @@ function crmPreencherFicha(c){
   document.getElementById('crm-f-instagram').value=c.instagram||'';
   document.getElementById('crm-f-email').value=c.email||'';
   document.getElementById('crm-f-followup').value=c.proximoFollowup||'';
-  document.getElementById('crm-f-exp').value=c.dataExperiencia||'';
+  document.getElementById('crm-f-exp').value=c.dataExperiencia||'';document.getElementById('crm-f-hora').value=c.horaExperiencia||'';
   document.getElementById('crm-f-conv').value=c.dataConversao||'';
   document.getElementById('crm-f-valor').value=c.valor!=null?c.valor:'';
   document.getElementById('crm-f-notas').value=c.notas||'';
@@ -6166,12 +6183,14 @@ function crmOnEstadoChange(){
 function crmLerFicha(){
   const v=id=>document.getElementById(id).value;
   const valor=v('crm-f-valor').replace(',','.');
-  return{lista:v('crm-f-lista'),estado:v('crm-f-estado'),nome:v('crm-f-nome').trim(),telefone:v('crm-f-telefone').trim(),instagram:v('crm-f-instagram').trim().replace(/^@/,''),email:v('crm-f-email').trim(),origem:v('crm-f-origem'),responsavel:v('crm-f-resp'),proximoFollowup:v('crm-f-followup'),dataExperiencia:v('crm-f-exp'),dataConversao:v('crm-f-conv'),valor:valor===''?null:parseFloat(valor),notas:v('crm-f-notas').trim()};
+  return{lista:v('crm-f-lista'),estado:v('crm-f-estado'),nome:v('crm-f-nome').trim(),telefone:v('crm-f-telefone').trim(),instagram:v('crm-f-instagram').trim().replace(/^@/,''),email:v('crm-f-email').trim(),origem:v('crm-f-origem'),responsavel:v('crm-f-resp'),proximoFollowup:v('crm-f-followup'),dataExperiencia:v('crm-f-exp'),horaExperiencia:v('crm-f-hora'),dataConversao:v('crm-f-conv'),valor:valor===''?null:parseFloat(valor),notas:v('crm-f-notas').trim()};
 }
 async function saveCRMFicha(){
   const f=crmLerFicha();
   if(!f.nome){showToast('⚠️','Falta o nome','Escreva o nome do contacto.','warn');document.getElementById('crm-f-nome').focus();return;}
   if(f.estado==='exp_marcada'&&!f.dataExperiencia){showToast('⚠️','Falta a data','Indique a data da experiência.','warn');document.getElementById('crm-f-exp').focus();return;}
+  if(f.estado==='exp_marcada'&&!f.horaExperiencia){showToast('⚠️','Falta a hora','Indique a hora da aula da experiência.','warn');document.getElementById('crm-f-hora').focus();return;}
+  if(f.horaExperiencia&&!crmTemHora)showToast('ℹ️','Hora não guardada','Corra o SQL da hora da experiência no Supabase para guardar a hora.','info',7000);
   if(f.responsavel)crmSetResp(f.responsavel);
   const isNew=!crmEditId;
   let c,antes=null;
@@ -6249,9 +6268,11 @@ function kpiFunilSemana(inicio){
 }
 function kpiRetencaoMes(mes){
   const r=crmRetencao.find(x=>x.mes===mes)||{};const dentro=x=>!!x&&x.startsWith(mes);
-  const novos=crmContactos.filter(c=>(c.lista==='leads'||c.lista==='instagram')&&c.estado==='inscrito'&&dentro(c.dataConversao)).length;
-  const reat=crmContactos.filter(c=>c.lista==='inativos'&&c.estado==='reativado'&&dentro(c.dataConversao)).length;
+  let novos=crmContactos.filter(c=>(c.lista==='leads'||c.lista==='instagram')&&c.estado==='inscrito'&&dentro(c.dataConversao)).length;
+  let reat=crmContactos.filter(c=>c.lista==='inativos'&&c.estado==='reativado'&&dentro(c.dataConversao)).length;
   const ativos=r.ativos??null,cancel=r.cancelamentos??null,cong=r.congelamentos??null;
+  const hm=mes<crmHoje().slice(0,7)?((gymConfig||{}).kpiRetencaoHist||{})[mes]:null;
+  if(hm&&hm.novos!=null)novos=hm.novos;if(hm&&hm.reat!=null)reat=hm.reat;
   return{mes,ativos,cancel,cong,novos,reat,churn:ativos?(cancel||0)/ativos*100:null,saldo:novos+reat-(cancel||0)};
 }
 function kpiPessoas(mes){
@@ -6283,8 +6304,8 @@ function renderKPIs(){
     kpiCard('Vendas',crmFmtEuro(at.vendas),'green','');
   const lbl=s=>{const a=new Date(s.inicio+'T12:00:00'),b=new Date(s.fim+'T12:00:00');return 'S'+getWeekNumber(a)+' · '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+CRM_MESES[a.getMonth()]:'')+'–'+crmFmtData(s.fim);};
   document.getElementById('kpi-funil-body').innerHTML=semanas.slice().reverse().map((s,i)=>`<tr class="${i===0?'kpi-atual':''}"><td>${lbl(s)}${i===0?' <span class="badge badge-in">atual</span>':''}${s.folha?' <span class="kpi-folha" title="Números da folha antiga do CRM">folha</span>':''}</td><td class="num">${s.leads}</td><td class="num">${s.prosp}</td><td class="num">${s.conv}</td><td><span class="kpi-bar"><span style="width:${Math.min(100,s.taxa||0)}%"></span></span>${crmFmtPct(s.taxa)}</td><td class="num">${crmFmtEuro(s.vendas)}</td><td class="num">${s.ig}</td></tr>`).join('');
-  // Retenção: 6 meses até ao mês escolhido
-  const meses=[];for(let i=5;i>=0;i--){const d=new Date(mes+'-15T12:00:00');d.setMonth(d.getMonth()-i);meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}
+  // Retenção: 12 meses até ao mês escolhido
+  const meses=[];for(let i=11;i>=0;i--){const d=new Date(mes+'-15T12:00:00');d.setMonth(d.getMonth()-i);meses.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'));}
   const rm=kpiRetencaoMes(mes);
   document.getElementById('kpi-ret-cards').innerHTML=
     kpiCard('Ativos · '+crmNomeMes(mes).split(' ')[0],rm.ativos??'—','yellow','')+
@@ -6345,8 +6366,8 @@ function renderCRMTermoBox(c){
   const el=document.getElementById('crm-termo-box');if(!el)return;
   if(c.lista==='inativos'){el.innerHTML='';return;}
   const t=crmTermoDe(c);
-  if(t){const d=new Date(t.assinadoEm);el.innerHTML=`<div class="termo-box ok"><div><b>📝 Termo de responsabilidade assinado</b><div class="termo-box-sub">${d.toLocaleDateString('pt-PT')} às ${d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}${t.menor?' · com o encarregado de educação':''}</div></div><button class="crm-btn-mini" onclick="termoPDF('${t.id}')">Ver PDF</button></div>`;return;}
-  el.innerHTML=`<div class="termo-box falta"><div><b>✍️ Termo de responsabilidade por assinar</b><div class="termo-box-sub">Deve ser assinado antes da primeira experiência.</div></div><button class="btn-add" onclick="openTermo('${c.id}')">Assinar termo</button></div>`;
+  if(t){const d=new Date(t.assinadoEm);el.innerHTML=`<div class="termo-box ok"><div><b>📝 Termo de responsabilidade assinado</b><div class="termo-box-sub">${d.toLocaleDateString('pt-PT')} às ${d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}${t.menor?' · com o encarregado de educação':''}</div></div><button class="crm-btn-mini crm-btn-wa" onclick="termoEnviarCopia('${t.id}')">📤 Enviar cópia</button><button class="crm-btn-mini" onclick="termoPDF('${t.id}')">Ver PDF</button></div>`;return;}
+  el.innerHTML=`<div class="termo-box falta crm-pisca-borda"><div><b class="crm-pisca">✍️ Termo de responsabilidade por assinar</b><div class="termo-box-sub">Deve ser assinado antes da primeira experiência.</div></div><button class="btn-add" onclick="openTermo('${c.id}')">Assinar termo</button></div>`;
 }
 function crmAvisoTermo(c){
   if(!crmTermoDe(c)&&(c.estado==='exp_feita'||(c.estado==='exp_marcada'&&c.dataExperiencia&&c.dataExperiencia<=crmHoje())))
@@ -6410,7 +6431,7 @@ function termoAssinaturaPNG(id){ // reduz para no máximo 600 px de largura, par
 }
 async function saveTermo(){
   const d=termoLer();const falta=[];
-  if(!d.nome)falta.push('nome');if(!d.cc)falta.push('Nº de CC');if(!d.nasc)falta.push('data de nascimento');if(!d.tel)falta.push('telemóvel');
+  if(!d.nome)falta.push('nome');if(!d.nasc)falta.push('data de nascimento');if(!d.tel)falta.push('telemóvel');
   if(!d.emergNome||!d.emergTel)falta.push('contacto de emergência');
   if(falta.length){showToast('⚠️','Falta preencher',falta.join(', ')+'.','warn');return;}
   const idade=termoIdade(d.nasc);
@@ -6439,6 +6460,7 @@ async function saveTermo(){
   document.getElementById('termo-modal').classList.remove('open');
   showToast('📝','Termo assinado','Obrigado, '+d.nome.split(' ')[0]+'! Boa experiência.','success',4000);
   if(c)openCRMFicha(c.id);
+  termoOferecerEnvio(row.id,d.nome);
   renderCRM();
 }
 
@@ -6477,7 +6499,7 @@ function crmRegra(lista,estado){
 // Próximo follow-up automático, conforme o estado
 function crmProximoFollowup(c){
   if(crmIsFinal(c))return '';
-  if(c.estado==='exp_marcada'&&c.dataExperiencia&&c.dataExperiencia>=crmHoje())return c.dataExperiencia;
+  if(c.estado==='exp_marcada'&&c.dataExperiencia&&c.dataExperiencia>=crmHoje()){const v=crmAddDias(c.dataExperiencia,-1);return v>crmHoje()?v:(c.dataExperiencia>crmHoje()?crmHoje():c.dataExperiencia);}
   return crmAddDias(crmHoje(),crmRegra(c.lista,c.estado).dias);
 }
 function crmFollowupDefault(lista,estado){return crmProximoFollowup({lista,estado,dataExperiencia:''});}
@@ -6486,9 +6508,10 @@ function crmUltimoContacto(c){const i=crmInteracoes.filter(x=>x.contactoId===c.i
 function crmTxtDias(n){return n===0?'hoje':n===1?'ontem':'há '+n+' dias';}
 function crmTxtUltimo(c){const u=crmUltimoContacto(c);if(u)return 'Último contacto '+crmTxtDias(crmDiasDesde(u));const d=crmDiasDesde(crmDataLocal(c.createdAt));return 'Ainda sem contacto'+(d?' · no CRM '+crmTxtDias(d):'');}
 function crmTxtDataExp(ds){const n=crmDiasDesde(ds);if(n===0)return 'hoje';if(n===-1)return 'amanhã';const d=new Date(ds+'T12:00:00');return d.toLocaleDateString('pt-PT',{weekday:'long'})+', '+crmFmtData(ds);}
+function crmTxtDataHora(c){return c.dataExperiencia?crmTxtDataExp(c.dataExperiencia)+(c.horaExperiencia?' às '+c.horaExperiencia:''):'';}
 function crmMensagem(c){
   const resp=crmNomeResp(c.responsavel)||crmNomeResp(crmGetResp())||'a equipa';
-  return crmRegra(c.lista,c.estado).msg.replace(/\{nome\}/g,(c.nome||'').split(' ')[0]).replace(/\{responsavel\}/g,resp.split(' ')[0]).replace(/\{box\}/g,CRM_BOX_NOME).replace(/\{data\}/g,c.dataExperiencia?crmTxtDataExp(c.dataExperiencia):'');
+  return crmRegra(c.lista,c.estado).msg.replace(/\{nome\}/g,(c.nome||'').split(' ')[0]).replace(/\{responsavel\}/g,resp.split(' ')[0]).replace(/\{box\}/g,CRM_BOX_NOME).replace(/\{data\}/g,crmTxtDataHora(c));
 }
 
 // ── Ações rápidas ──
@@ -6581,15 +6604,29 @@ async function crmImportarFicheiro(input){
     for(const r of ls.slice(1)){const d=crmImpData(r[I.ini]);if(!d)continue;const ini=crmSemanaInicio(d);const n=i=>i>=0&&r[i]!==''&&!isNaN(parseFloat(r[i]))?parseFloat(r[i]):null;
       hist[ini]={leads:n(I.l)||0,prosp:n(I.p)||0,conv:n(I.c)||0,vendas:n(I.v)};}}
   const nHist=Object.keys(hist).length;
-  if(!novos.length&&!nHist){showToast('ℹ️','Nada para importar',repetidos?repetidos+' contactos já estavam no CRM.':'Não encontrei contactos no ficheiro.','info');return;}
+  // Folha "Retenção" (opcional): ativos/cancelamentos/congelados por mês → KPIs › Retenção
+  const ret=[],retHist={};
+  const wsR=wbImp.Sheets[wbImp.SheetNames.find(n=>crmImpNorm(n)==='retencao')];
+  if(wsR){const ls=XLSX.utils.sheet_to_json(wsR,{header:1,raw:true,defval:''});const cs=(ls[0]||[]).map(crmImpNorm);const ci=(...n)=>cs.findIndex(h=>n.some(x=>h.startsWith(x)));
+    const I={m:ci('mes'),a:ci('ativos'),c:ci('cancel'),g:ci('congel'),n:ci('notas'),nv:ci('novos'),re:ci('reativ')};
+    const n=(r,i)=>i>=0&&r[i]!==''&&!isNaN(parseInt(r[i],10))?parseInt(r[i],10):null;
+    for(const r of ls.slice(1)){const m=String(r[I.m]||'').trim().match(/^(\d{4})-(\d{1,2})/);if(!m)continue;
+      const mk=m[1]+'-'+m[2].padStart(2,'0');if(n(r,I.nv)!=null||n(r,I.re)!=null)retHist[mk]={novos:n(r,I.nv),reat:n(r,I.re)};ret.push({gym_id:GYM_ID,mes:mk,ativos:n(r,I.a),cancelamentos:n(r,I.c),congelamentos:n(r,I.g),notas:I.n>=0&&r[I.n]?String(r[I.n]):null});}}
+  const nRet=ret.length;
+  if(!novos.length&&!nHist&&!nRet){showToast('ℹ️','Nada para importar',repetidos?repetidos+' contactos já estavam no CRM.':'Não encontrei contactos no ficheiro.','info');return;}
   const resumo=Object.keys(CRM_LISTAS).filter(k=>porLista[k]).map(k=>'• '+CRM_LISTAS[k].nome+': '+porLista[k]).join('\n');
-  if(!confirm('Importar '+novos.length+' contactos para o CRM?\n\n'+resumo+(nHist?'\n• Histórico semanal dos KPIs: '+nHist+' semanas':'')+(repetidos?'\n\n'+repetidos+' já existiam no CRM e vão ser ignorados.':'')+(invalidos?'\n'+invalidos+' linhas sem nome ou lista vão ser ignoradas.':'')+'\n\nNão é criado nenhum follow-up automático.'))return;
+  if(!confirm('Importar '+novos.length+' contactos para o CRM?\n\n'+resumo+(nHist?'\n• Histórico semanal dos KPIs: '+nHist+' semanas':'')+(nRet?'\n• Retenção mensal: '+nRet+' meses':'')+(repetidos?'\n\n'+repetidos+' já existiam no CRM e vão ser ignorados.':'')+(invalidos?'\n'+invalidos+' linhas sem nome ou lista vão ser ignoradas.':'')+'\n\nNão é criado nenhum follow-up automático.'))return;
   showToast('⏳','A importar…',novos.length+' contactos','info',3000);
-  if(nHist){
+  if(nRet){
+    const u=await sb.from('crm_retencao').upsert(ret);
+    if(u.error)showToast('⚠️','Retenção não foi gravada',u.error.message||'Tente de novo.','warn',9000);
+    else ret.forEach(x=>{const i=crmRetencao.findIndex(r=>r.mes===x.mes);const v={mes:x.mes,ativos:x.ativos,cancelamentos:x.cancelamentos,congelamentos:x.congelamentos,notas:x.notas||''};if(i>=0)crmRetencao[i]=v;else crmRetencao.push(v);});
+  }
+  if(nHist||Object.keys(retHist).length){
     try{const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();let cfg=r.data&&r.data.config;if(typeof cfg==='string'){try{cfg=JSON.parse(cfg);}catch(e){cfg={};}}
-      const kh={...((cfg||{}).kpiHistorico||{}),...hist};cfg={...(cfg||{}),kpiHistorico:kh};
+      const kh={...((cfg||{}).kpiHistorico||{}),...hist};const krh={...((cfg||{}).kpiRetencaoHist||{}),...retHist};cfg={...(cfg||{}),kpiHistorico:kh,kpiRetencaoHist:krh};
       const u=await sb.from('gyms').update({config:cfg}).eq('id',GYM_ID);if(u.error)throw new Error(u.error.message);
-      gymConfig={...(gymConfig||{}),kpiHistorico:kh};
+      gymConfig={...(gymConfig||{}),kpiHistorico:kh,kpiRetencaoHist:krh};
     }catch(e){showToast('⚠️','Histórico semanal não foi gravado',e.message||'Tente de novo.','warn',9000);}
   }
   let ok=0;
@@ -6600,23 +6637,64 @@ async function crmImportarFicheiro(input){
     ok+=lote.length;crmContactos.push(...lote);
   }
   renderCRM();
-  if(ok===novos.length)showToast('✅','Importação concluída',(ok?ok+' contactos adicionados ao CRM':'Contactos já estavam no CRM')+(nHist?' · '+nHist+' semanas no histórico dos KPIs':'')+'.','success');
+  if(ok===novos.length)showToast('✅','Importação concluída',(ok?ok+' contactos adicionados ao CRM':'Contactos já estavam no CRM')+(nHist?' · '+nHist+' semanas no histórico dos KPIs':'')+(nRet?' · '+nRet+' meses na Retenção':'')+'.','success');
+}
+// Avisos: resumo das experiências do dia e aviso 1 hora antes de cada aula
+const CRM_AVISOS_KEY='staffa_crm_avisos';
+function crmAvisosLidos(){try{return JSON.parse(localStorage.getItem(CRM_AVISOS_KEY)||'{}');}catch(e){return{};}}
+function crmAvisoMarcar(k){try{const a=crmAvisosLidos();a[k]=crmHoje();Object.keys(a).forEach(x=>{if(a[x]<crmAddDias(crmHoje(),-7))delete a[x];});localStorage.setItem(CRM_AVISOS_KEY,JSON.stringify(a));}catch(e){}}
+function crmAvisoSistema(titulo,msg){try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(titulo,{body:msg,tag:titulo+msg});n.onclick=()=>{window.focus();showPage('crm',document.getElementById('nav-crm'));};}}catch(e){}}
+function crmExpsHoje(){const hoje=crmHoje();return crmContactos.filter(c=>(c.lista==='leads'||c.lista==='instagram')&&c.estado==='exp_marcada'&&c.dataExperiencia===hoje).sort((a,b)=>(a.horaExperiencia||'99').localeCompare(b.horaExperiencia||'99'));}
+function crmAvisosExperiencias(){
+  if(!crmTablesOk||!GYM_ID)return;
+  const hoje=crmHoje(),lidos=crmAvisosLidos(),exps=crmExpsHoje();
+  if(exps.length&&!lidos['dia:'+hoje]){
+    const lista=exps.map(c=>(c.horaExperiencia||'sem hora')+' · '+c.nome).join(', ');
+    addNotif('🏋️','Experiências hoje ('+exps.length+')',lista,'info');
+    showToast('🏋️','Hoje há '+exps.length+(exps.length===1?' experiência':' experiências'),lista,'info',9000);
+    crmAvisoSistema('Experiências hoje',lista);crmAvisoMarcar('dia:'+hoje);
+  }
+  const agora=new Date(),mins=agora.getHours()*60+agora.getMinutes();
+  exps.filter(c=>c.horaExperiencia).forEach(c=>{
+    const [h,m]=c.horaExperiencia.split(':').map(Number);const falta=h*60+m-mins;const k='hora:'+c.id+':'+hoje;
+    if(falta<=60&&falta>=-15&&!lidos[k]){
+      const termo=crmTermoDe(c)?'':' Ainda não assinou o termo.';
+      const msg=c.nome+' vem fazer experiência'+(falta>0?' daqui a '+falta+' min':'')+', na aula das '+c.horaExperiencia+'.'+termo;
+      addNotif('⏰','Experiência às '+c.horaExperiencia,msg,termo?'warn':'info');
+      showToast('⏰','Experiência às '+c.horaExperiencia,msg,termo?'warn':'info',15000);
+      crmAvisoSistema('Experiência às '+c.horaExperiencia,msg);crmAvisoMarcar(k);
+    }
+  });
+  crmAtualizarMenu();
+}
+// Ponto a piscar no menu CRM quando há experiências de hoje sem termo
+function crmAtualizarMenu(){
+  const nav=document.getElementById('nav-crm');if(!nav)return;
+  const hoje=crmHoje();
+  const semTermo=crmContactos.filter(c=>(c.lista==='leads'||c.lista==='instagram')&&c.dataExperiencia===hoje&&['exp_marcada','exp_feita'].includes(c.estado)&&!crmTermoDe(c)).length;
+  let b=nav.querySelector('.crm-nav-alerta');
+  if(semTermo){if(!b){b=document.createElement('span');b.className='crm-nav-alerta crm-pisca';nav.appendChild(b);}b.textContent=' ✍️'+semTermo;b.title=semTermo+(semTermo===1?' experiência':' experiências')+' de hoje sem termo assinado';}
+  else if(b)b.remove();
+}
+function crmPedirAvisos(){
+  if(!('Notification' in window)){showToast('ℹ️','Avisos','Este navegador não permite avisos. Os avisos aparecem no sino do Staffa.','info',7000);return;}
+  Notification.requestPermission().then(p=>{showToast(p==='granted'?'🔔':'ℹ️',p==='granted'?'Avisos ativados':'Avisos não ativados',p==='granted'?'Vai receber os avisos das experiências enquanto o Staffa estiver aberto.':'Pode ativar nas definições do navegador.',p==='granted'?'success':'info',7000);renderCRMHoje();});
 }
 function renderCRMHoje(){
   const hoje=crmHoje();const el=document.getElementById('crm-hoje');
   const lc=c=>c.lista==='leads'||c.lista==='instagram';
   // Experiências de hoje e experiências passadas ainda sem presença confirmada
   const exps=crmContactos.filter(c=>lc(c)&&c.dataExperiencia&&((c.dataExperiencia===hoje&&!['perdido','nao_contactar'].includes(c.estado))||(c.estado==='exp_marcada'&&c.dataExperiencia<hoje)))
-    .sort((a,b)=>a.dataExperiencia.localeCompare(b.dataExperiencia));
+    .sort((a,b)=>(a.dataExperiencia+(a.horaExperiencia||'99')).localeCompare(b.dataExperiencia+(b.horaExperiencia||'99')));
   const idsExp=new Set(exps.map(c=>c.id));
   const due=crmContactos.filter(c=>c.proximoFollowup&&c.proximoFollowup<=hoje&&!crmIsFinal(c)&&!idsExp.has(c.id)).sort((a,b)=>a.proximoFollowup.localeCompare(b.proximoFollowup));
   let html='';
   if(exps.length){
-    html+=`<div class="crm-hoje-titulo">🏋️ Experiências <span class="badge badge-in">${exps.length}</span></div><div class="crm-hoje-rows">`+exps.map(c=>{
+    html+=`<div class="crm-hoje-titulo">🏋️ Experiências <span class="badge badge-in">${exps.length}</span>${('Notification' in window)&&Notification.permission==='default'?'<button class="crm-btn-mini" style="margin-left:auto" onclick="crmPedirAvisos()">🔔 Ativar avisos</button>':''}</div><div class="crm-hoje-rows">`+exps.map(c=>{
       const t=crmTermoDe(c);const passou=c.dataExperiencia<hoje;
-      const termo=c.estado==='faltou'?'':t?'<span class="crm-mini-ok">📝 Termo assinado</span>':`<button class="crm-btn-mini crm-btn-termo" onclick="event.stopPropagation();openTermo('${c.id}')">✍️ Assinar termo</button>`;
+      const termo=c.estado==='faltou'?'':t?'<span class="crm-mini-ok">📝 Termo assinado</span>':`<button class="crm-btn-mini crm-btn-termo crm-pisca" onclick="event.stopPropagation();openTermo('${c.id}')">✍️ Assinar termo</button>`;
       const pres=c.estado==='exp_marcada'?`<span class="crm-pres-q">Compareceu?</span><button class="crm-btn-mini crm-btn-sim" onclick="event.stopPropagation();crmPresenca('${c.id}',true)">✅ Sim</button><button class="crm-btn-mini crm-btn-nao" onclick="event.stopPropagation();crmPresenca('${c.id}',false)">❌ Não</button>`:`<span class="badge badge-${crmEstadoInfo(c.lista,c.estado).cor}">${escHtml(crmEstadoInfo(c.lista,c.estado).nome)}</span>`;
-      return `<div class="crm-hoje-row" onclick="openCRMFicha('${c.id}')"><div class="crm-hoje-info"><span class="crm-hoje-nome">${escHtml(c.nome)}</span><span class="crm-hoje-meta">${passou?'<span style="color:var(--danger)">Experiência '+crmTxtDias(crmDiasDesde(c.dataExperiencia))+' · falta confirmar</span>':'Experiência hoje'}</span></div><div class="crm-hoje-acoes">${termo}${pres}</div></div>`;
+      return `<div class="crm-hoje-row" onclick="openCRMFicha('${c.id}')"><div class="crm-hoje-info"><span class="crm-hoje-nome">${escHtml(c.nome)}</span><span class="crm-hoje-meta">${passou?'<span style="color:var(--danger)">Experiência '+crmTxtDias(crmDiasDesde(c.dataExperiencia))+' · falta confirmar</span>':'Experiência hoje'+(c.horaExperiencia?' às <b>'+c.horaExperiencia+'</b>':'')+(!t&&c.estado!=='faltou'?' · <span class="crm-pisca crm-falta-termo">⚠️ termo por assinar</span>':'')}</span></div><div class="crm-hoje-acoes">${termo}${pres}</div></div>`;
     }).join('')+'</div>';
   }
   if(due.length){
@@ -6653,7 +6731,7 @@ async function saveCRMRegras(){
   }catch(e){showToast('⚠️','Erro ao guardar',e.message||'Tente de novo.','warn');}
 }
 function resetCRMRegras(){if(!confirm('Repor os dias e as mensagens originais?'))return;document.querySelectorAll('#crm-regras-lista [data-k]').forEach(i=>{const d=CRM_REGRAS_DEFAULT[i.dataset.k];if(!d)return;if(i.dataset.campo==='dias')i.value=d.dias;else i.value=d.msg;});}
-async function loadCRMRegras(){try{const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();let cfg=r.data&&r.data.config;if(typeof cfg==='string')cfg=JSON.parse(cfg);if(cfg&&cfg.crmRegras)gymConfig={...(gymConfig||{}),crmRegras:cfg.crmRegras};if(cfg&&cfg.kpiHistorico)gymConfig={...(gymConfig||{}),kpiHistorico:cfg.kpiHistorico};}catch(e){}}
+async function loadCRMRegras(){try{const r=await sb.from('gyms').select('config').eq('id',GYM_ID).single();let cfg=r.data&&r.data.config;if(typeof cfg==='string')cfg=JSON.parse(cfg);if(cfg&&cfg.crmRegras)gymConfig={...(gymConfig||{}),crmRegras:cfg.crmRegras};if(cfg&&cfg.kpiHistorico)gymConfig={...(gymConfig||{}),kpiHistorico:cfg.kpiHistorico};if(cfg&&cfg.kpiRetencaoHist)gymConfig={...(gymConfig||{}),kpiRetencaoHist:cfg.kpiRetencaoHist};}catch(e){}}
 
 // ── PDF do termo assinado ──
 // Fonte Space Grotesk (a mesma do Staffa), só com os caracteres portugueses. Licença SIL Open Font License 1.1.
@@ -6664,7 +6742,7 @@ function termoFonte(doc){
       doc.addFileToVFS('SpaceGrotesk-Bold.ttf',TERMO_FONT_B);doc.addFont('SpaceGrotesk-Bold.ttf','SpaceGrotesk','bold');return 'SpaceGrotesk';}
   catch(e){return 'helvetica';}
 }
-async function termoPDF(id){
+async function termoPDF(id,modo){
   const res=await sb.from('crm_termos').select('*').eq('id',id).single();
   if(res.error||!res.data){showToast('⚠️','Erro','Não foi possível abrir o termo.','warn');return;}
   const t=res.data;const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
@@ -6714,7 +6792,35 @@ async function termoPDF(id){
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);fonte(7.5,false,[150,150,150]);
     doc.text('Assinado digitalmente no Staffa a '+dt.toLocaleDateString('pt-PT')+' às '+dt.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})+' · Ref. '+t.id.slice(0,8),X,289);
     if(n>1)doc.text(i+'/'+n,X+W,289,{align:'right'});}
-  doc.save('Termo de Responsabilidade - '+t.nome+' - '+dt.toLocaleDateString('pt-PT').replace(/\//g,'-')+'.pdf');
+  const nomeF='Termo de Responsabilidade - '+t.nome+' - '+dt.toLocaleDateString('pt-PT').replace(/\//g,'-')+'.pdf';
+  if(modo==='blob')return{blob:doc.output('blob'),nome:nomeF,t};
+  doc.save(nomeF);
+}
+// Envia a cópia do termo à pessoa: no telemóvel/tablet abre a partilha (WhatsApp, email…); no computador descarrega o PDF e abre a conversa
+async function termoEnviarCopia(id){
+  const r=await termoPDF(id,'blob');if(!r)return;
+  const t=r.t;const primeiro=(t.nome||'').split(' ')[0];
+  const txt='Olá '+primeiro+'! Segue a cópia do teu termo de responsabilidade da '+CRM_BOX_NOME+'. Boa experiência! 💪';
+  const file=new File([r.blob],r.nome,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Termo de responsabilidade',text:txt});await termoMarcarEnviado(t);return;}
+    catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  const tel=crmTelLimpo(t.telefone);
+  if(tel)window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(txt+' (PDF em anexo)'),'_blank');
+  else if(t.email)window.location.href='mailto:'+t.email+'?subject='+encodeURIComponent('Termo de responsabilidade · '+CRM_BOX_NOME)+'&body='+encodeURIComponent(txt);
+  showToast('📤','PDF descarregado',tel?'Anexe o PDF na conversa de WhatsApp que abriu.':t.email?'Anexe o PDF no email que abriu.':'Envie o PDF à pessoa.','info',8000);
+  await termoMarcarEnviado(t);
+}
+function termoOferecerEnvio(id,nome){
+  const el=document.getElementById('termo-envio');if(!el)return;
+  el.innerHTML=`<div class="termo-envio-box"><div><b>📤 Enviar a cópia do termo a ${escHtml((nome||'').split(' ')[0])}?</b><div class="termo-box-sub">Abre o WhatsApp ou o email com o PDF.</div></div><div style="display:flex;gap:8px"><button class="btn-add" onclick="document.getElementById('termo-envio').innerHTML='';termoEnviarCopia('${id}')">Enviar</button><button class="crm-btn-mini" onclick="document.getElementById('termo-envio').innerHTML=''">Agora não</button></div></div>`;
+  setTimeout(()=>{try{el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},300);
+}
+async function termoMarcarEnviado(t){
+  const c=crmContactos.find(x=>x.id===t.contacto_id);
+  if(c)await crmSaveInteracao({id:crypto.randomUUID(),contactoId:c.id,data:new Date().toISOString(),canal:CRM_CANAL_AUTO,nota:'Cópia do termo enviada',responsavel:c.responsavel,estadoNovo:''});
 }
 
 </script>
